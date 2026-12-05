@@ -1,17 +1,34 @@
 """Docling output normalization preserves predicted cells and header ancestry."""
 from pagebound.identity import ContractError,digest
 
-def normalize_document(document,render):
+def normalize_document(document,render,*,converted_page_number=None):
+    """Bind one converted page to its source rendering.
+
+    Full-document exports use the physical source page by default. Callers
+    converting a single extracted page must explicitly pass page number 1.
+    """
+    source_index=render["physical_page_index"]
+    if type(source_index) is not int or source_index<0:
+        raise ContractError("Physical page index must be a nonnegative integer")
+    page_number=source_index+1 if converted_page_number is None else converted_page_number
+    if type(page_number) is not int or page_number<1:
+        raise ContractError("Converted page number must be a positive integer")
     result=[]
     for kind in ("texts","tables","pictures"):
         for item in document.get(kind,[]):
             for prov in item.get("prov",[]):
-                if prov.get("page_no")!=render["physical_page_index"]+1 and prov.get("page_no")!=1:continue
+                provenance_page=prov.get("page_no")
+                if type(provenance_page) is not int or provenance_page<1:
+                    raise ContractError("Provenance page number must be a positive integer")
+                if provenance_page!=page_number:continue
                 box=prov.get("bbox",{});coords=[box.get(k) for k in ("l","t","r","b")]
                 if any(v is None for v in coords):continue
                 left,top,right,bottom=coords
                 if str(box.get("coord_origin","")).upper().endswith("BOTTOMLEFT"):
-                    top,bottom=render["canonical_height"]-top,render["canonical_height"]-bottom
+                    # Scan PDFs are authored at half their raster dimensions.
+                    # Rotation may expand them beyond the original source page.
+                    height=render["height"]/2 if render["rendering"]=="scan" else render["canonical_height"]
+                    top,bottom=height-top,height-bottom
                 top,bottom=min(top,bottom),max(top,bottom)
                 t=render["transform"]
                 # Scan conversion yields coordinates in scan PDF points, not original canonical points.
@@ -25,5 +42,6 @@ def normalize_document(document,render):
                         cells.append({"id":f"cell-{i}","text":cell.get("text",""),"row_start":cell.get("start_row_offset_idx"),"row_end":cell.get("end_row_offset_idx"),"column_start":cell.get("start_col_offset_idx"),"column_end":cell.get("end_col_offset_idx"),"header_ancestors":[f"cell-{j}" for j in parents],"predicted_header":cell.get("column_header",False),"raw_bbox":cell.get("bbox"),"coordinate_source":"docling_predicted"})
                     text="\n".join("row "+str(c["row_start"])+" col "+str(c["column_start"])+" headers "+",".join(c["header_ancestors"])+": "+c["text"] for c in cells)
                 row={"packet_id":render["packet_id"],"page_id":render["page_id"],"rendering":render["rendering"],"render_digest":render["sha256"],"source_digest":render["source_sha256"],"kind":kind,"text":text,"raw_text":item.get("text",""),"cells":cells,"polygon":poly,"image_width":render["width"],"image_height":render["height"],"execution_mode":"learned_extraction"}
+                row["converted_page_number"]=page_number
                 row["id"]="r-"+digest(row)[:24];result.append(row)
     return result
