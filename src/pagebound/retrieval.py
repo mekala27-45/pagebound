@@ -33,7 +33,7 @@ class RegionIndex:
         scores=[];N=len(self.rows)
         for row,c,length in zip(self.rows,self.counts,self.lengths):
             score=0
-            for t in set(tokens(query)):
+            for t in sorted(set(tokens(query))):
                 freq=c.get(t,0)
                 if freq:
                     idf=math.log(1+(N-self.df[t]+0.5)/(self.df[t]+0.5))

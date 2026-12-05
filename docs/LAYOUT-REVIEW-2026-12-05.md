@@ -72,6 +72,24 @@ benchmark or evidence of external adoption. Original probes, locks, raw outputs,
 evaluation plans and annotations were not edited. Local database/persistence and
 fresh inference tests were not run in this increment.
 
+### CI follow-up
+
+At `ce31383`, the PR workflow passed all three jobs, but the duplicate push
+workflow exposed a cross-process reproducibility defect. Hash seeds 1 and 2
+produced top BM25 scores of 2.597575184113007 and 2.5975751841130066. Query tokens
+were summed in set iteration order. Sorting them now gives a deterministic
+addition order; the end-to-end regression explicitly uses both seeds.
+
+The existing probe workflow also ran automatically because the extraction
+directory changed. It failed before inference: setup rewrote `locks/worker.lock`
+before the retained-receipt test checked its hash. Contract tests now precede
+that rewrite, and the automatic extraction trigger is limited to the OCR model
+wrapper. Layout-only changes no longer start fresh inference. Drafts run the
+contract workflow through the PR event, avoiding duplicate push/PR runs. The
+failed runs are retained as [47533339291](https://github.com/mekala27-45/pagebound/actions/runs/47533339291)
+and [47533339278](https://github.com/mekala27-45/pagebound/actions/runs/47533339278).
+No heavy probe rerun is needed to validate the layout fix.
+
 ## Next step
 
 Add a separately registered multi-page layout fixture with a nonzero crop origin,

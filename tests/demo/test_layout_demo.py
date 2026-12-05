@@ -1,5 +1,6 @@
 """End-to-end replay checks; needs only the documented PDF rendering dependencies."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -10,11 +11,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class LayoutDemoTests(unittest.TestCase):
-    def demo(self, query, output):
+    def demo(self, query, output, hash_seed="1"):
         completed = subprocess.run(
             [sys.executable, "scripts/demo_layout_review.py", "--query", query,
              "--output", str(output)], cwd=ROOT, capture_output=True, text=True,
             timeout=30, check=True,
+            env={**os.environ, "PYTHONHASHSEED": hash_seed},
         )
         report = json.loads(completed.stdout)
         self.assertEqual(report, json.loads((output / "review.json").read_text()))
@@ -26,8 +28,8 @@ class LayoutDemoTests(unittest.TestCase):
 
     def test_retained_table_is_searchable_and_replay_is_repeatable(self):
         with tempfile.TemporaryDirectory() as temp:
-            first = self.demo("SYN-PROBE pressure", Path(temp) / "first")
-            second = self.demo("SYN-PROBE pressure", Path(temp) / "second")
+            first = self.demo("SYN-PROBE pressure", Path(temp) / "first", "1")
+            second = self.demo("SYN-PROBE pressure", Path(temp) / "second", "2")
             self.assertEqual(first, second)
             self.assertEqual(first["status"], "evidence_found")
             self.assertEqual(first["regions_indexed"], 2)

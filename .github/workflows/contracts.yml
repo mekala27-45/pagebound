@@ -1,7 +1,7 @@
 name: Source and contract validation
 on:
   push:
-    branches: [main, codex/pagebound-recovery]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
