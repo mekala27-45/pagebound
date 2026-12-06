@@ -1,5 +1,6 @@
 """Docling output normalization preserves predicted cells and header ancestry."""
 from pagebound.identity import ContractError,digest
+from pagebound.geometry import number,validate_polygon
 
 def normalize_document(document,render,*,converted_page_number=None):
     """Bind one converted page to its source rendering.
@@ -21,10 +22,14 @@ def normalize_document(document,render,*,converted_page_number=None):
                 if type(provenance_page) is not int or provenance_page<1:
                     raise ContractError("Provenance page number must be a positive integer")
                 if provenance_page!=page_number:continue
-                box=prov.get("bbox",{});coords=[box.get(k) for k in ("l","t","r","b")]
-                if any(v is None for v in coords):continue
-                left,top,right,bottom=coords
-                if str(box.get("coord_origin","")).upper().endswith("BOTTOMLEFT"):
+                box=prov.get("bbox")
+                if not isinstance(box,dict):raise ContractError("Missing bounding box")
+                origin=box.get("coord_origin")
+                if not isinstance(origin,str) or origin not in ("TOPLEFT","BOTTOMLEFT"):
+                    raise ContractError("Unknown bounding box coordinate origin")
+                left,top,right,bottom=[number(box.get(k)) for k in ("l","t","r","b")]
+                if right<=left or top==bottom:raise ContractError("Bounding box has no positive area")
+                if origin=="BOTTOMLEFT":
                     # Scan PDFs are authored at half their raster dimensions.
                     # Rotation may expand them beyond the original source page.
                     height=render["height"]/2 if render["rendering"]=="scan" else render["canonical_height"]
@@ -34,6 +39,7 @@ def normalize_document(document,render,*,converted_page_number=None):
                 # Scan conversion yields coordinates in scan PDF points, not original canonical points.
                 if render["rendering"]=="scan":poly=[[2*x,2*y] for x,y in [(left,top),(right,top),(right,bottom),(left,bottom)]]
                 else:poly=[[t["a"]*x+t["c"]*y+t["e"],t["b"]*x+t["d"]*y+t["f"]] for x,y in [(left,top),(right,top),(right,bottom),(left,bottom)]]
+                validate_polygon(poly,render["width"],render["height"])
                 text=item.get("text","");cells=[]
                 if kind=="tables":
                     raw=item.get("data",{}).get("table_cells",[])

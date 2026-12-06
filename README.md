@@ -52,3 +52,8 @@ Fresh model comparison, the independent public-document benchmark, live hosting
 and final release remain incomplete. Existing evidence and evaluation plans are
 preserved. See [the implementation and validation note](docs/LAYOUT-REVIEW-2026-12-05.md)
 and [retained model probe evidence](docs/PROBES.md).
+
+Layout normalization now rejects missing or unknown coordinate origins,
+nonfinite or boolean coordinates, and polygons outside their bound raster before
+indexing. See the [geometry validation note](docs/LAYOUT-VALIDATION-2026-12-06.md)
+for reproduction and remaining crop-mapping limits.
