@@ -38,6 +38,28 @@ preserved. The mapping is included in region identity. Unknown/malformed page
 numbers fail validation. For scans created by `render_packets`, bottom-left
 coordinates use the expanded scan PDF height, not the original page height.
 
+For an independently converted, axis-aligned crop, pass an explicit frame:
+
+```python
+rows = normalize_document(
+    document, render, converted_page_number=1,
+    crop_frame={"width": 50, "height": 50, "raster_bounds": [60, 80, 160, 180]},
+)
+```
+
+`width` and `height` are the converter's crop coordinate dimensions;
+`raster_bounds` are top-left pixel bounds in the original page image. The
+adapter validates boxes inside the crop, applies scale and offset, and includes
+the frame in each region identity. Source page and raster digests stay bound to
+the original page. Raw table-cell boxes stay in their exported coordinate frame.
+Do not use this option for already page-mapped output, including Docling's
+assembled crop-pipeline output. Padded canvases, rotation and perspective
+within a crop require separate mappings and are not supported by this option.
+
+Run `python scripts/demo_crop_mapping.py` for a dependency-free, two-page
+coordinate example. It is an **authored simulation**, not fresh model output or
+admission-ready evidence. See [the crop mapping note](docs/CROP-MAPPING-2026-12-07.md).
+
 ## Checks and limitations
 
 ```sh
@@ -56,4 +78,5 @@ and [retained model probe evidence](docs/PROBES.md).
 Layout normalization now rejects missing or unknown coordinate origins,
 nonfinite or boolean coordinates, and polygons outside their bound raster before
 indexing. See the [geometry validation note](docs/LAYOUT-VALIDATION-2026-12-06.md)
-for reproduction and remaining crop-mapping limits.
+for reproduction of that earlier change. Explicit axis-aligned crop mapping is
+now available as described above.
