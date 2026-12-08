@@ -40,12 +40,14 @@ def review(document, render, query):
     }
 
 
-def run(output, query):
+def run(output, query, *, export_crops=False):
     # Verify all retained receipts before consuming any learned extraction.
     manifest, _ = verify(ROOT)
     import pypdfium2 as pdfium
 
     output = Path(output)
+    if export_crops and (output / "crops").exists():
+        raise FileExistsError("Crop export already exists; use a fresh --output directory")
     output.mkdir(parents=True, exist_ok=True)
     source = ROOT / "artifacts/probes/probe.pdf"
     raster = output / "probe-digital.png"
@@ -77,6 +79,9 @@ def run(output, query):
     report["source_pdf"] = "artifacts/probes/probe.pdf"
     report["raster_file"] = raster.name
     write_json(output / "review.json", report)
+    if export_crops:
+        from scripts.export_review_crops import export_crops as export
+        export(report, raster, output / "crops")
     return report
 
 
@@ -84,8 +89,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--query", default="SYN-PROBE pressure")
     parser.add_argument("--output", type=Path, default=ROOT / "outputs/layout-review")
+    parser.add_argument("--export-crops", action="store_true", help="Export verified crop images into a new crops directory")
     args = parser.parse_args()
-    report = run(args.output, args.query)
+    report = run(args.output, args.query, export_crops=args.export_crops)
     print(json.dumps(report, indent=2))
 
 

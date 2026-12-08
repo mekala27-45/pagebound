@@ -80,3 +80,19 @@ nonfinite or boolean coordinates, and polygons outside their bound raster before
 indexing. See the [geometry validation note](docs/LAYOUT-VALIDATION-2026-12-06.md)
 for reproduction of that earlier change. Explicit axis-aligned crop mapping is
 now available as described above.
+
+## Export evidence images locally
+
+```sh
+python scripts/demo_layout_review.py --query "SYN-PROBE pressure" --export-crops --output outputs/crop-review
+```
+
+Use a fresh output directory. In addition to the existing JSON report and raster,
+this writes `crops/crop-1.png` (and any other matched regions) and `crops/manifest.json`.
+The manifest binds each exact PNG to the report, original raster, source and
+region, and includes its pixel crop frame. All matches are checked before any
+crop is written. A no-match query writes an empty manifest, not a fallback image.
+Existing exports are not overwritten. This uses retained model output, with no
+new inference. Crops enclose the evidence polygon and may include surrounding
+pixels; they do not prove the extracted text is correct. See the
+[crop export validation note](docs/CROP-EXPORT-2026-12-08.md).
