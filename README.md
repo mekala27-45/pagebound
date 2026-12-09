@@ -96,3 +96,20 @@ Existing exports are not overwritten. This uses retained model output, with no
 new inference. Crops enclose the evidence polygon and may include surrounding
 pixels; they do not prove the extracted text is correct. See the
 [crop export validation note](docs/CROP-EXPORT-2026-12-08.md).
+
+## Optional fresh local OCR probe
+
+If Tesseract and its English traineddata are already installed:
+
+```sh
+python scripts/probe_crop_ocr.py --tessdata /usr/share/tesseract-ocr/5/tessdata --output outputs/table-ocr
+python scripts/probe_crop_ocr.py --tessdata /usr/share/tesseract-ocr/5/tessdata --output outputs/heading-ocr --crop-index 1
+```
+
+Adjust the tessdata path for your system and use new output directories. Each
+command processes one verified exported crop with one CPU thread and a 30-second
+OCR timeout. Raw TSV, stderr and a receipt preserve the model/executable hashes,
+settings, crop identity and mapped word polygons. Nothing is downloaded.
+The December 9 local probe found no words in the table crop and two words,
+`PROBE ONLY`, in the heading crop. These are synthetic smoke results, not a
+model benchmark. See [the probe note](docs/CROP-OCR-2026-12-09.md).
