@@ -113,3 +113,17 @@ settings, crop identity and mapped word polygons. Nothing is downloaded.
 The December 9 local probe found no words in the table crop and two words,
 `PROBE ONLY`, in the heading crop. These are synthetic smoke results, not a
 model benchmark. See [the probe note](docs/CROP-OCR-2026-12-09.md).
+
+## Score the retained OCR probe without rerunning a model
+
+```sh
+python evaluator/crop_ocr.py
+```
+
+This evaluator checks pinned receipts and raw TSV hashes, then compares OCR text
+with the original PDF-authoring strings. The table missed all seven reference
+words; the two-word heading matched exactly. Across these two synthetic crops,
+there are seven word edits over nine reference words. These are retrospective
+smoke scores, not held-out accuracy. Signs, punctuation and case are preserved.
+Use `--output PATH` to save to a new file without overwriting an earlier score.
+See [the scoring note](docs/CROP-SCORING-2026-12-10.md).
