@@ -120,3 +120,13 @@ class OCRComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'TSV columns'): self.fake_run(results)
         receipt = json.loads((self.output/'receipt.json').read_text())
         self.assertEqual(len(receipt['trials']),8)
+
+    def test_retained_comparison_replays_without_local_model(self):
+        folder = ROOT/'artifacts/ocr-comparison/2026-12-11'
+        plan = compare.HERE/'plan.json'
+        with patch.object(compare.subprocess,'run',side_effect=AssertionError('No inference')):
+            actual = compare.evaluate(plan,'cc89f5319bc0e68c6b45dd5bbefac4448d2666cb5112c787e4e7da1030837358',folder)
+        self.assertEqual(actual,json.loads((folder/'score.json').read_text()))
+        self.assertEqual(actual['summary']['6']['score']['word_edits'],14)
+        self.assertEqual(actual['summary']['11']['score']['word_edits'],0)
+        self.assertEqual(len(actual['cases']),8)

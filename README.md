@@ -127,3 +127,18 @@ there are seven word edits over nine reference words. These are retrospective
 smoke scores, not held-out accuracy. Signs, punctuation and case are preserved.
 Use `--output PATH` to save to a new file without overwriting an earlier score.
 See [the scoring note](docs/CROP-SCORING-2026-12-10.md).
+
+## Replay a fixed OCR segmentation comparison
+
+```sh
+python evaluator/ocr_comparison/compare.py score --plan-sha256 cc89f5319bc0e68c6b45dd5bbefac4448d2666cb5112c787e4e7da1030837358 --output artifacts/ocr-comparison/2026-12-11
+```
+
+This standard-library command verifies and scores eight retained OCR calls on
+four new synthetic images. Inputs, labels and settings were committed before
+inference. Uniform-block mode missed both ruled tables (14 word edits / 24
+reference words); sparse-text mode matched all four cases (0 / 24). These are
+small synthetic results, not production accuracy or table-structure scores.
+Failed calls and valid empty recognition remain distinct. See the
+[protocol](docs/OCR-COMPARISON-PROTOCOL-2026-12-11.md) and
+[results with fresh-run instructions](docs/OCR-COMPARISON-RESULTS-2026-12-11.md).
