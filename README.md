@@ -1,2 +1,157 @@
 # pagebound
 Document evidence workbench with source-bound geometry, OCR, and independent multimodal evaluation. Build in progress.
+
+Pagebound helps document reviewers locate the source region behind extracted text
+and tables. The current local demo searches a retained learned Docling extraction
+of an authored synthetic pressure table and returns its page, polygon, table
+headers, and exact source/extraction digests. It does not generate an answer or
+grade whether the evidence supports a claim.
+
+## Try the local evidence review
+
+Use Python 3.12 on the `codex/pagebound-recovery` draft branch:
+
+```sh
+python -m pip install pypdfium2==5.13.0 pillow==13.0.0
+python scripts/demo_layout_review.py --query "SYN-PROBE pressure"
+python scripts/demo_layout_review.py --query "voltage" --output outputs/no-match
+```
+
+The first command writes `outputs/layout-review/review.json` and a source raster
+`probe-digital.png`. Its top match is the table containing SYN-PROBE, with six
+cells and header ancestry. The second query has no matching evidence and returns
+`insufficient_evidence`. Paths are local; nothing is uploaded. The script verifies
+the retained model receipts and source hashes before using them.
+
+This is **replay of recorded model output**, not fresh inference. The authored
+probe is synthetic, is not held-out data, and contributes zero benchmark trials.
+BM25 ranks the extracted regions; relevance scores are not confidence or proof
+of correctness. The parser, source mapping and raster creation run locally.
+The demo needs no model download, API key, database or hosted service.
+
+## Page mapping contract
+
+`normalize_document(document, render)` accepts only the one-based converted page
+matching `render["physical_page_index"] + 1`. For a separately converted page,
+explicitly pass `converted_page_number=1`; its original source page identity is
+preserved. The mapping is included in region identity. Unknown/malformed page
+numbers fail validation. For scans created by `render_packets`, bottom-left
+coordinates use the expanded scan PDF height, not the original page height.
+
+For an independently converted, axis-aligned crop, pass an explicit frame:
+
+```python
+rows = normalize_document(
+    document, render, converted_page_number=1,
+    crop_frame={"width": 50, "height": 50, "raster_bounds": [60, 80, 160, 180]},
+)
+```
+
+`width` and `height` are the converter's crop coordinate dimensions;
+`raster_bounds` are top-left pixel bounds in the original page image. The
+adapter validates boxes inside the crop, applies scale and offset, and includes
+the frame in each region identity. Source page and raster digests stay bound to
+the original page. Raw table-cell boxes stay in their exported coordinate frame.
+Do not use this option for already page-mapped output, including Docling's
+assembled crop-pipeline output. Padded canvases, rotation and perspective
+within a crop require separate mappings and are not supported by this option.
+
+Run `python scripts/demo_crop_mapping.py` for a dependency-free, two-page
+coordinate example. It is an **authored simulation**, not fresh model output or
+admission-ready evidence. See [the crop mapping note](docs/CROP-MAPPING-2026-12-07.md).
+
+## Checks and limitations
+
+```sh
+python scripts/validate.py
+python -m unittest discover -s tests/demo -v
+python scripts/check_probes.py
+python scripts/render_claims.py
+```
+
+The dependency-free contracts do not require the PDF renderer. The demo checks do.
+Fresh model comparison, the independent public-document benchmark, live hosting
+and final release remain incomplete. Existing evidence and evaluation plans are
+preserved. See [the implementation and validation note](docs/LAYOUT-REVIEW-2026-12-05.md)
+and [retained model probe evidence](docs/PROBES.md).
+
+Layout normalization now rejects missing or unknown coordinate origins,
+nonfinite or boolean coordinates, and polygons outside their bound raster before
+indexing. See the [geometry validation note](docs/LAYOUT-VALIDATION-2026-12-06.md)
+for reproduction of that earlier change. Explicit axis-aligned crop mapping is
+now available as described above.
+
+## Export evidence images locally
+
+```sh
+python scripts/demo_layout_review.py --query "SYN-PROBE pressure" --export-crops --output outputs/crop-review
+```
+
+Use a fresh output directory. In addition to the existing JSON report and raster,
+this writes `crops/crop-1.png` (and any other matched regions) and `crops/manifest.json`.
+The manifest binds each exact PNG to the report, original raster, source and
+region, and includes its pixel crop frame. All matches are checked before any
+crop is written. A no-match query writes an empty manifest, not a fallback image.
+Existing exports are not overwritten. This uses retained model output, with no
+new inference. Crops enclose the evidence polygon and may include surrounding
+pixels; they do not prove the extracted text is correct. See the
+[crop export validation note](docs/CROP-EXPORT-2026-12-08.md).
+
+## Optional fresh local OCR probe
+
+If Tesseract and its English traineddata are already installed:
+
+```sh
+python scripts/probe_crop_ocr.py --tessdata /usr/share/tesseract-ocr/5/tessdata --output outputs/table-ocr
+python scripts/probe_crop_ocr.py --tessdata /usr/share/tesseract-ocr/5/tessdata --output outputs/heading-ocr --crop-index 1
+```
+
+Adjust the tessdata path for your system and use new output directories. Each
+command processes one verified exported crop with one CPU thread and a 30-second
+OCR timeout. Raw TSV, stderr and a receipt preserve the model/executable hashes,
+settings, crop identity and mapped word polygons. Nothing is downloaded.
+The December 9 local probe found no words in the table crop and two words,
+`PROBE ONLY`, in the heading crop. These are synthetic smoke results, not a
+model benchmark. See [the probe note](docs/CROP-OCR-2026-12-09.md).
+
+## Score the retained OCR probe without rerunning a model
+
+```sh
+python evaluator/crop_ocr.py
+```
+
+This evaluator checks pinned receipts and raw TSV hashes, then compares OCR text
+with the original PDF-authoring strings. The table missed all seven reference
+words; the two-word heading matched exactly. Across these two synthetic crops,
+there are seven word edits over nine reference words. These are retrospective
+smoke scores, not held-out accuracy. Signs, punctuation and case are preserved.
+Use `--output PATH` to save to a new file without overwriting an earlier score.
+See [the scoring note](docs/CROP-SCORING-2026-12-10.md).
+
+## Replay a fixed OCR segmentation comparison
+
+```sh
+python evaluator/ocr_comparison/compare.py score --plan-sha256 cc89f5319bc0e68c6b45dd5bbefac4448d2666cb5112c787e4e7da1030837358 --output artifacts/ocr-comparison/2026-12-11
+```
+
+This standard-library command verifies and scores eight retained OCR calls on
+four new synthetic images. Inputs, labels and settings were committed before
+inference. Uniform-block mode missed both ruled tables (14 word edits / 24
+reference words); sparse-text mode matched all four cases (0 / 24). These are
+small synthetic results, not production accuracy or table-structure scores.
+Failed calls and valid empty recognition remain distinct. See the
+[protocol](docs/OCR-COMPARISON-PROTOCOL-2026-12-11.md) and
+[results with fresh-run instructions](docs/OCR-COMPARISON-RESULTS-2026-12-11.md).
+
+For sparse text on an exported source-bound crop, explicitly select mode 11:
+
+```sh
+python scripts/probe_crop_ocr.py --psm 11 --tessdata /usr/share/tesseract-ocr/5/tessdata --output outputs/sparse-table
+```
+
+Mode 6 remains the default. Only modes 6 and 11 are accepted, and the receipt
+records the actual selected mode. Each invocation needs a new output directory;
+there is no automatic fallback or overwrite of earlier evidence. The December 12
+integration smoke run recovered seven words from the original synthetic table
+crop and mapped them to its source page. This is not an independent accuracy
+benchmark. See [the integration note](docs/SPARSE-CROP-2026-12-12.md).
