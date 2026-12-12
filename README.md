@@ -142,3 +142,16 @@ small synthetic results, not production accuracy or table-structure scores.
 Failed calls and valid empty recognition remain distinct. See the
 [protocol](docs/OCR-COMPARISON-PROTOCOL-2026-12-11.md) and
 [results with fresh-run instructions](docs/OCR-COMPARISON-RESULTS-2026-12-11.md).
+
+For sparse text on an exported source-bound crop, explicitly select mode 11:
+
+```sh
+python scripts/probe_crop_ocr.py --psm 11 --tessdata /usr/share/tesseract-ocr/5/tessdata --output outputs/sparse-table
+```
+
+Mode 6 remains the default. Only modes 6 and 11 are accepted, and the receipt
+records the actual selected mode. Each invocation needs a new output directory;
+there is no automatic fallback or overwrite of earlier evidence. The December 12
+integration smoke run recovered seven words from the original synthetic table
+crop and mapped them to its source page. This is not an independent accuracy
+benchmark. See [the integration note](docs/SPARSE-CROP-2026-12-12.md).

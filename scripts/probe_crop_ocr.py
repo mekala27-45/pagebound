@@ -46,7 +46,9 @@ def map_words(tsv, frame):
     return words
 
 
-def run(output, tessdata, crop_index=0):
+def run(output, tessdata, crop_index=0, psm=6):
+    if type(psm) is not int or psm not in (6, 11):
+        raise ContractError("PSM must be integer 6 (uniform block) or 11 (sparse text)")
     if type(crop_index) is not int or not 0 <= crop_index < 4:
         raise ContractError("Crop index must be an integer from 0 to 3")
     executable = shutil.which('tesseract')
@@ -69,7 +71,7 @@ def run(output, tessdata, crop_index=0):
         raise ContractError('Exported crop changed before OCR')
     model_hash = file_digest(model)
     command = [executable, str(image), 'stdout', '--tessdata-dir', str(Path(tessdata).resolve()),
-               '-l', 'eng', '--oem', '1', '--psm', '6', 'tsv']
+               '-l', 'eng', '--oem', '1', '--psm', str(psm), 'tsv']
     completed = subprocess.run(command, capture_output=True, timeout=30,
                                env={**os.environ, 'OMP_THREAD_LIMIT': '1'})
     (output / 'ocr.tsv').write_bytes(completed.stdout)
@@ -84,7 +86,7 @@ def run(output, tessdata, crop_index=0):
         'fresh_model_inference': True, 'input_kind': 'authored_synthetic_probe',
         'benchmark_trials': 0, 'semantic_support': 'not_evaluated',
         'engine_version': version.splitlines()[0], 'engine_sha256': file_digest(executable),
-        'model_sha256': model_hash, 'language': 'eng', 'oem': 1, 'psm': 6,
+        'model_sha256': model_hash, 'language': 'eng', 'oem': 1, 'psm': psm,
         'thread_limit': 1, 'timeout_seconds': 30,
         'raw_tsv_sha256': file_digest(output / 'ocr.tsv'),
         'stderr_sha256': file_digest(output / 'stderr.txt'),
@@ -102,5 +104,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--tessdata', type=Path, required=True)
     parser.add_argument('--crop-index', type=int, default=0)
+    parser.add_argument('--psm', type=int, choices=(6, 11), default=6,
+                        help='6: uniform block (default); 11: sparse text')
     args = parser.parse_args()
-    print(json.dumps(run(args.output, args.tessdata, args.crop_index), indent=2))
+    print(json.dumps(run(args.output, args.tessdata, args.crop_index, args.psm), indent=2))
