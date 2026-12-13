@@ -155,3 +155,14 @@ there is no automatic fallback or overwrite of earlier evidence. The December 12
 integration smoke run recovered seven words from the original synthetic table
 crop and mapped them to its source page. This is not an independent accuracy
 benchmark. See [the integration note](docs/SPARSE-CROP-2026-12-12.md).
+
+## Replay the public table pilot
+
+Run `python -m evaluator.public_ocr.pilot` from the repository root with Python
+3.12. It prints the expected and recognized rows, word edits and mode totals
+using the retained evidence. No PDF, model, network or extra packages required.
+
+On four crops from one USDA report, default mode 6 made 6 word edits per 33
+reference words and sparse mode 11 made 9. Both transcribed two crops exactly.
+The Iowa prices show why a spacing error can count as multiple word edits.
+See the [paired results and reproduction steps](docs/PUBLIC-OCR-2026-12-13.md).
