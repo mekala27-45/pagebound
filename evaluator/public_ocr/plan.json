@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "kind": "public_development_only",
+  "source": "https://raw.githubusercontent.com/jsvine/pdfplumber/af4c1b149d736e876197c345a6b0378d17b3d189/examples/pdfs/ag-energy-round-up-2017-02-24.pdf",
+  "source_sha256": "4b9774416291f79421a85fac7ecbb8bf2bc625df9a7207d9dcd3ba845f3146fb",
+  "page": 1,
+  "dpi": 144,
+  "size": [
+    1584,
+    1224
+  ],
+  "rgb_sha256": "ca1e8bd3e87c6b1379cd0b7789099631d8649bd18087ed4a9f82b82f5117bf92",
+  "pdfium": "153.0.7999.0",
+  "scorer_sha256": "7a5c395e1b8bbba4e30ab3733a1c34b6be2323b973a1297f3bc312d8f93aa028",
+  "parser_sha256": "f015513a56c31b50addb2a9caeea9bc0f5431af928bb0c26dfb5d7ed587e7466",
+  "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "engine_sha256": "74b76a5b994adcc18be362bf64ed5118082b2401d5d9a35242e92fc4c62e2b4b",
+  "engine_version": "tesseract 5.5.0",
+  "language": "eng",
+  "oem": 1,
+  "psm": [
+    6,
+    11
+  ],
+  "thread_limit": 1,
+  "timeout_seconds": 30,
+  "cases": [
+    {
+      "id": "heading",
+      "box": [
+        20,
+        26,
+        395,
+        65
+      ],
+      "png_sha256": "ff1c3bdee5b69bd31c18e0e857200c2761db201e621f3a2a6a14204b2161865c",
+      "reference": "National Weekly Ag Energy Round-Up"
+    },
+    {
+      "id": "iowa",
+      "box": [
+        45,
+        115,
+        750,
+        141
+      ],
+      "png_sha256": "9aac20ccef1093328e0defa721898f9bf778adb4ed8f6fb74b1f11581f153009",
+      "reference": "Iowa 1.35 - 1.42 1.38 - 1.43 1.27 - 1.35"
+    },
+    {
+      "id": "wisconsin",
+      "box": [
+        45,
+        239,
+        750,
+        266
+      ],
+      "png_sha256": "860debf2c3a523dab0bd28631c6a381f48a8967c1c55a300956416e594e61a08",
+      "reference": "Wisconsin unq unq 1.27 - 1.34"
+    },
+    {
+      "id": "biomass",
+      "box": [
+        44,
+        363,
+        760,
+        438
+      ],
+      "png_sha256": "d6e71c3bb93d0f7e1878295a7a5afcb6af9a3ebb3dccd835395d1321a7b9956a",
+      "reference": "Cornstalks 41.25 39.38 52.00 Straw 55.71 54.29 58.33 Grass 61.46 59.17 63.75"
+    }
+  ]
+}
