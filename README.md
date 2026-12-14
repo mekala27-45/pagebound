@@ -166,3 +166,14 @@ On four crops from one USDA report, default mode 6 made 6 word edits per 33
 reference words and sparse mode 11 made 9. Both transcribed two crops exactly.
 The Iowa prices show why a spacing error can count as multiple word edits.
 See the [paired results and reproduction steps](docs/PUBLIC-OCR-2026-12-13.md).
+
+## Review receipt totals before export
+
+```sh
+python -m evaluator.receipt_review.run test outputs/receipts --fetch
+```
+
+Inspect `guarded.json` for OCR boxes and review reasons, and `staged.csv`
+for accepted totals. This replays archived RapidOCR predictions on 32 CORD v2
+receipts. The guarded rule caught one wrong export at the cost of five extra
+manual reviews. [Results, attribution and offline instructions](docs/RECEIPT-REVIEW-2026-12-14.md).
