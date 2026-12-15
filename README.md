@@ -177,3 +177,12 @@ Inspect `guarded.json` for OCR boxes and review reasons, and `staged.csv`
 for accepted totals. This replays archived RapidOCR predictions on 32 CORD v2
 receipts. The guarded rule caught one wrong export at the cost of five extra
 manual reviews. [Results, attribution and offline instructions](docs/RECEIPT-REVIEW-2026-12-14.md).
+
+[Confidence or payment checks?](docs/RECEIPT-ABLATION-2026-12-15.md)
+Replay the remaining 68 receipts with the same boxes across three policies.
+The confidence check missed one wrong total. Payment reconciliation caught it
+and the full policy added three net reviews.
+
+```sh
+python -m evaluator.receipt_review.ablation outputs/ablation --fetch
+```
