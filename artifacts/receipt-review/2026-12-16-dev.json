@@ -1,0 +1,53 @@
+{
+  "input_blobs": {
+    "dev-gold": "4537158c64ebb7094cda1828e9a5ffa78334567d",
+    "dev-ocr": "ee249c1e6f72eb55816f95b75486f463458522ac"
+  },
+  "order_comparison": {
+    "different_amounts": 1,
+    "equal_amounts": 4,
+    "no_positive_next": 6
+  },
+  "reasons": {
+    "low_confidence": {
+      "next_wrong": 1,
+      "reviews": 1,
+      "right_wrong": 1
+    },
+    "multiple_totals": {
+      "next_absent": 2,
+      "reviews": 2,
+      "right_absent": 2
+    },
+    "no_total": {
+      "next_absent": 13,
+      "reviews": 15,
+      "right_absent": 13,
+      "unknown": 2
+    },
+    "payment_conflict": {
+      "next_exact": 1,
+      "reviews": 1,
+      "right_exact": 1
+    },
+    "reading_order_conflict": {
+      "next_absent": 6,
+      "next_exact": 4,
+      "next_wrong": 1,
+      "reviews": 11,
+      "right_exact": 11
+    },
+    "unclear_total_row": {
+      "next_absent": 9,
+      "next_exact": 4,
+      "next_wrong": 4,
+      "reviews": 17,
+      "right_absent": 17
+    }
+  },
+  "receipts": 100,
+  "reviews": 47,
+  "revision": "91300ba8a852cb0c2d10407abcbe39c9f2632bd3",
+  "split": "dev",
+  "zero_payment_pairs": 0
+}

@@ -186,3 +186,14 @@ and the full policy added three net reviews.
 ```sh
 python -m evaluator.receipt_review.ablation outputs/ablation --fetch
 ```
+
+### Inspect a disagreement locally
+
+```sh
+python -m evaluator.receipt_review.queue outputs/review --fetch
+```
+
+Open `outputs/review/index.html` and find `validation_097`. Compare the next
+OCR box with the amount to the right of the total label. This read-only
+[review queue](docs/RECEIPT-QUEUE-2026-12-16.md) uses archived CORD development
+data. It exports no transactions.
