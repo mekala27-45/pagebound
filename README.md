@@ -197,3 +197,12 @@ Open `outputs/review/index.html` and find `validation_097`. Compare the next
 OCR box with the amount to the right of the total label. This read-only
 [review queue](docs/RECEIPT-QUEUE-2026-12-16.md) uses archived CORD development
 data. It exports no transactions.
+
+[Independent SROIE geometry pilot](docs/SROIE-2026-12-17.md) · 32 receipts.
+Reading across the row recovered three more exact totals. Both methods also
+picked the same wrong amount once. The comparison uses annotated boxes and
+text and leaves export decisions unchanged.
+
+```sh
+python -m evaluator.receipt_review.sroie --fetch
+```
