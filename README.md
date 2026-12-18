@@ -206,3 +206,12 @@ text and leaves export decisions unchanged.
 ```sh
 python -m evaluator.receipt_review.sroie --fetch
 ```
+
+[Replay Tesseract word boxes](docs/SROIE-OCR-2026-12-18.md) on eight new
+receipts and four separate diagnostics. Both rules abstained on all eight
+holdout receipts. Five lacked a unique total label. The replay uses stored
+word boxes and downloads only the annotations.
+
+```sh
+python -m evaluator.receipt_review.sroie_ocr --fetch
+```

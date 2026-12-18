@@ -1,0 +1,289 @@
+{
+  "artifact_sha256": "a81c35abe3fc25a029389e13e3cf656445790fc51a75f2b8178609bf40ad8bee",
+  "diagnostic": {
+    "annotations": {
+      "disagreement_or_missing": 3,
+      "labels": {
+        "unique_label": 4
+      },
+      "n": 4,
+      "next_box": {
+        "exact": 0,
+        "manual_review": 3,
+        "missing": 3,
+        "unknown": 0,
+        "wrong": 1
+      },
+      "pairs": {
+        "missing->exact": 3,
+        "wrong->wrong": 1
+      },
+      "same_row": {
+        "exact": 3,
+        "manual_review": 0,
+        "missing": 0,
+        "unknown": 0,
+        "wrong": 1
+      },
+      "unknown_gold": 0,
+      "wrong_agreements": 1
+    },
+    "rows": [
+      {
+        "agree": false,
+        "id": "X51006619869",
+        "known": true,
+        "label": "no_label",
+        "next_box": "missing",
+        "same_row": "missing",
+        "stops": {
+          "next_box": "no_label",
+          "same_row": "no_label"
+        }
+      },
+      {
+        "agree": false,
+        "id": "X51006620182",
+        "known": true,
+        "label": "no_label",
+        "next_box": "missing",
+        "same_row": "missing",
+        "stops": {
+          "next_box": "no_label",
+          "same_row": "no_label"
+        }
+      },
+      {
+        "agree": false,
+        "id": "X51006912959",
+        "known": true,
+        "label": "unique_label",
+        "next_box": "exact",
+        "same_row": "missing",
+        "stops": {
+          "same_row": "layout"
+        }
+      },
+      {
+        "agree": false,
+        "id": "X51007391390",
+        "known": true,
+        "label": "unique_label",
+        "next_box": "missing",
+        "same_row": "missing",
+        "stops": {
+          "next_box": "amount_parse",
+          "same_row": "layout"
+        }
+      }
+    ],
+    "summary": {
+      "disagreement_or_missing": 4,
+      "labels": {
+        "no_label": 2,
+        "unique_label": 2
+      },
+      "n": 4,
+      "next_box": {
+        "exact": 1,
+        "manual_review": 3,
+        "missing": 3,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "pairs": {
+        "exact->missing": 1,
+        "missing->missing": 3
+      },
+      "same_row": {
+        "exact": 0,
+        "manual_review": 4,
+        "missing": 4,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "stops": {
+        "next_box": {
+          "amount_parse": 1,
+          "no_label": 2
+        },
+        "same_row": {
+          "layout": 2,
+          "no_label": 2
+        }
+      },
+      "unknown_gold": 0,
+      "wrong_agreements": 0
+    }
+  },
+  "holdout": {
+    "annotations": {
+      "disagreement_or_missing": 7,
+      "labels": {
+        "multiple_labels": 1,
+        "no_label": 2,
+        "unique_label": 5
+      },
+      "n": 8,
+      "next_box": {
+        "exact": 1,
+        "manual_review": 6,
+        "missing": 6,
+        "unknown": 0,
+        "wrong": 1
+      },
+      "pairs": {
+        "exact->exact": 1,
+        "missing->missing": 6,
+        "wrong->missing": 1
+      },
+      "same_row": {
+        "exact": 1,
+        "manual_review": 7,
+        "missing": 7,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "unknown_gold": 0,
+      "wrong_agreements": 0
+    },
+    "rows": [
+      {
+        "agree": false,
+        "id": "X51005663307",
+        "known": true,
+        "label": "unique_label",
+        "next_box": "missing",
+        "same_row": "missing",
+        "stops": {
+          "next_box": "amount_parse",
+          "same_row": "layout"
+        }
+      },
+      {
+        "agree": false,
+        "id": "X51005230648",
+        "known": true,
+        "label": "unique_label",
+        "next_box": "missing",
+        "same_row": "missing",
+        "stops": {
+          "next_box": "amount_parse",
+          "same_row": "layout"
+        }
+      },
+      {
+        "agree": false,
+        "id": "X51006414715",
+        "known": true,
+        "label": "unique_label",
+        "next_box": "missing",
+        "same_row": "missing",
+        "stops": {
+          "next_box": "amount_parse",
+          "same_row": "layout"
+        }
+      },
+      {
+        "agree": false,
+        "id": "X51007225406",
+        "known": true,
+        "label": "multiple_labels",
+        "next_box": "missing",
+        "same_row": "missing",
+        "stops": {
+          "next_box": "multiple_labels",
+          "same_row": "multiple_labels"
+        }
+      },
+      {
+        "agree": false,
+        "id": "X51005587261",
+        "known": true,
+        "label": "multiple_labels",
+        "next_box": "missing",
+        "same_row": "missing",
+        "stops": {
+          "next_box": "multiple_labels",
+          "same_row": "multiple_labels"
+        }
+      },
+      {
+        "agree": false,
+        "id": "X51006334927",
+        "known": true,
+        "label": "multiple_labels",
+        "next_box": "missing",
+        "same_row": "missing",
+        "stops": {
+          "next_box": "multiple_labels",
+          "same_row": "multiple_labels"
+        }
+      },
+      {
+        "agree": false,
+        "id": "X51007579714",
+        "known": true,
+        "label": "multiple_labels",
+        "next_box": "missing",
+        "same_row": "missing",
+        "stops": {
+          "next_box": "multiple_labels",
+          "same_row": "multiple_labels"
+        }
+      },
+      {
+        "agree": false,
+        "id": "X51006619842",
+        "known": true,
+        "label": "no_label",
+        "next_box": "missing",
+        "same_row": "missing",
+        "stops": {
+          "next_box": "no_label",
+          "same_row": "no_label"
+        }
+      }
+    ],
+    "summary": {
+      "disagreement_or_missing": 8,
+      "labels": {
+        "multiple_labels": 4,
+        "no_label": 1,
+        "unique_label": 3
+      },
+      "n": 8,
+      "next_box": {
+        "exact": 0,
+        "manual_review": 8,
+        "missing": 8,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "pairs": {
+        "missing->missing": 8
+      },
+      "same_row": {
+        "exact": 0,
+        "manual_review": 8,
+        "missing": 8,
+        "unknown": 0,
+        "wrong": 0
+      },
+      "stops": {
+        "next_box": {
+          "amount_parse": 3,
+          "multiple_labels": 4,
+          "no_label": 1
+        },
+        "same_row": {
+          "layout": 3,
+          "multiple_labels": 4,
+          "no_label": 1
+        }
+      },
+      "unknown_gold": 0,
+      "wrong_agreements": 0
+    }
+  }
+}
