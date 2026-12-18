@@ -31,6 +31,15 @@ class GeometryPilot(unittest.TestCase):
         self.assertEqual(predict(words, boxes[:-1])[0], "invalid_geometry")
         self.assertEqual(predict(["TOTAL", "TOTAL", "30.00"], boxes)[0], "multiple_labels")
 
+    def test_same_row_uses_half_the_shorter_box_height(self):
+        words = ["TOTAL", "12.34"]
+        label = [0, 0, 50, 20]
+        # The price box is ten pixels tall. Five pixels of overlap qualify.
+        at_limit = [label, [60, 15, 110, 25]]
+        one_pixel_below = [label, [60, 16, 110, 26]]
+        self.assertEqual(predict(words, at_limit), ("unique_label", 1234, 1234))
+        self.assertEqual(predict(words, one_pixel_below), ("unique_label", 1234, None))
+
     def test_wrong_agreement_unknown_and_review_stay_in_denominator(self):
         data = {k: dict(words=[label, "3.00"], bboxes=[[1, 1, 20, 10], [30, 1, 40, 10]],
                         entities={"total": gold})
