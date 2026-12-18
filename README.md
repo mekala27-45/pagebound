@@ -215,3 +215,12 @@ word boxes and downloads only the annotations.
 ```sh
 python -m evaluator.receipt_review.sroie_ocr --fetch
 ```
+
+[Compare whole-row grouping](docs/SROIE-GROUPS-2026-12-18.md) on 626
+training receipts. Grouping raised exact totals from 178 to 189 on
+annotated boxes but also raised wrong proposals from four to seven.
+The experiment stays separate from export decisions.
+
+```sh
+python -m evaluator.receipt_review.word_groups --fetch
+```
