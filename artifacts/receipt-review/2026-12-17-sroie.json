@@ -1,0 +1,292 @@
+{
+  "plan_sha256": "f6e7aa63ab243367acab9c2f86aec4714876d2b78dc085c179c1b1e6a31997c0",
+  "rows": [
+    {
+      "agree": false,
+      "id": "X51005764154",
+      "known": false,
+      "label": "multiple_labels",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": false,
+      "id": "X51007579719",
+      "known": true,
+      "label": "multiple_labels",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": false,
+      "id": "X51005806696",
+      "known": true,
+      "label": "multiple_labels",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": false,
+      "id": "X51006008206",
+      "known": true,
+      "label": "no_label",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": true,
+      "id": "X51006647984",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "exact",
+      "same_row": "exact"
+    },
+    {
+      "agree": true,
+      "id": "X51005719855",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "exact",
+      "same_row": "exact"
+    },
+    {
+      "agree": false,
+      "id": "X51007231346",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": false,
+      "id": "X51005745213",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": false,
+      "id": "X51006857540",
+      "known": true,
+      "label": "no_label",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": false,
+      "id": "X00016469671",
+      "known": true,
+      "label": "multiple_labels",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": false,
+      "id": "X51005442388",
+      "known": true,
+      "label": "no_label",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": false,
+      "id": "X51006619869",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "missing",
+      "same_row": "exact"
+    },
+    {
+      "agree": false,
+      "id": "X51006008166",
+      "known": true,
+      "label": "no_label",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": false,
+      "id": "X51006620182",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "missing",
+      "same_row": "exact"
+    },
+    {
+      "agree": true,
+      "id": "X51005442322",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "exact",
+      "same_row": "exact"
+    },
+    {
+      "agree": false,
+      "id": "X51008042787",
+      "known": true,
+      "label": "multiple_labels",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": false,
+      "id": "X51005230621",
+      "known": true,
+      "label": "no_label",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": false,
+      "id": "X51005806720",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": false,
+      "id": "X51005705727",
+      "known": true,
+      "label": "multiple_labels",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": true,
+      "id": "X51006554841",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "exact",
+      "same_row": "exact"
+    },
+    {
+      "agree": true,
+      "id": "X51005719823",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "exact",
+      "same_row": "exact"
+    },
+    {
+      "agree": true,
+      "id": "X51005582745",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "exact",
+      "same_row": "exact"
+    },
+    {
+      "agree": false,
+      "id": "X51005675099",
+      "known": true,
+      "label": "no_label",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": false,
+      "id": "X51006912959",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "missing",
+      "same_row": "exact"
+    },
+    {
+      "agree": false,
+      "id": "X51005230605",
+      "known": true,
+      "label": "no_label",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": true,
+      "id": "X51006828199",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "exact",
+      "same_row": "exact"
+    },
+    {
+      "agree": false,
+      "id": "X51005806692",
+      "known": true,
+      "label": "no_label",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": true,
+      "id": "X51007391390",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "wrong",
+      "same_row": "wrong"
+    },
+    {
+      "agree": true,
+      "id": "X51006414728",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "exact",
+      "same_row": "exact"
+    },
+    {
+      "agree": false,
+      "id": "X51007846358",
+      "known": true,
+      "label": "multiple_labels",
+      "next_box": "missing",
+      "same_row": "missing"
+    },
+    {
+      "agree": true,
+      "id": "X51005663323",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "exact",
+      "same_row": "exact"
+    },
+    {
+      "agree": false,
+      "id": "X51007846321",
+      "known": true,
+      "label": "unique_label",
+      "next_box": "missing",
+      "same_row": "missing"
+    }
+  ],
+  "summary": {
+    "disagreement_or_missing": 22,
+    "labels": {
+      "multiple_labels": 7,
+      "no_label": 8,
+      "unique_label": 17
+    },
+    "n": 32,
+    "next_box": {
+      "exact": 9,
+      "manual_review": 22,
+      "missing": 22,
+      "unknown": 0,
+      "wrong": 1
+    },
+    "pairs": {
+      "exact->exact": 9,
+      "missing->exact": 3,
+      "missing->missing": 19,
+      "wrong->wrong": 1
+    },
+    "same_row": {
+      "exact": 12,
+      "manual_review": 19,
+      "missing": 19,
+      "unknown": 0,
+      "wrong": 1
+    },
+    "unknown_gold": 1,
+    "wrong_agreements": 1
+  }
+}

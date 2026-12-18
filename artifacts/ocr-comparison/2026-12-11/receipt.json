@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "execution_mode": "fresh_local_synthetic_ocr_comparison",
+  "plan_sha256": "cc89f5319bc0e68c6b45dd5bbefac4448d2666cb5112c787e4e7da1030837358",
+  "runner_sha256": "f015513a56c31b50addb2a9caeea9bc0f5431af928bb0c26dfb5d7ed587e7466",
+  "engine_sha256": "74b76a5b994adcc18be362bf64ed5118082b2401d5d9a35242e92fc4c62e2b4b",
+  "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "engine_version": "tesseract 5.5.0",
+  "benchmark_trials": 0,
+  "trials": [
+    {
+      "case": "heading-pressure",
+      "psm": 6,
+      "status": "success",
+      "returncode": 0,
+      "raw_sha256": "9027a00f4e3f212228f9941a1ca8046559b5d97ea931ef25203a5b94a5e65a09",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "heading-pressure",
+      "psm": 11,
+      "status": "success",
+      "returncode": 0,
+      "raw_sha256": "9027a00f4e3f212228f9941a1ca8046559b5d97ea931ef25203a5b94a5e65a09",
+      "stderr_sha256": "caf178b3e0013764f769112ded5d42b5dcc68ef6c8a72b345db1f83c3c8952b4"
+    },
+    {
+      "case": "heading-temperature",
+      "psm": 6,
+      "status": "success",
+      "returncode": 0,
+      "raw_sha256": "c81fec5d3a75ef373a96fbbf543f0c2a028c341ad63d4cb9027122c8af0c255f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "heading-temperature",
+      "psm": 11,
+      "status": "success",
+      "returncode": 0,
+      "raw_sha256": "c81fec5d3a75ef373a96fbbf543f0c2a028c341ad63d4cb9027122c8af0c255f",
+      "stderr_sha256": "c0c428b0737d856fdb47483fefe55ce018f7f9fbc615bbffca93d738623ffc22"
+    },
+    {
+      "case": "table-pressure",
+      "psm": 6,
+      "status": "success",
+      "returncode": 0,
+      "raw_sha256": "e0cdbc6891792101c30946d012502656f27f32c0412e6bffbd113eadad81940c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "table-pressure",
+      "psm": 11,
+      "status": "success",
+      "returncode": 0,
+      "raw_sha256": "f8cb8bcef845e35cbcf1bcd90732afcfa4dbf9635014d0ae872129849c2e081f",
+      "stderr_sha256": "a06bfc046a3351cae8546d8865240b872ec3e61582922f28f9326a7bc1fffd19"
+    },
+    {
+      "case": "table-temperature",
+      "psm": 6,
+      "status": "success",
+      "returncode": 0,
+      "raw_sha256": "e0cdbc6891792101c30946d012502656f27f32c0412e6bffbd113eadad81940c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "table-temperature",
+      "psm": 11,
+      "status": "success",
+      "returncode": 0,
+      "raw_sha256": "e36f3bd5fa588406658bcd418402f50c86e6f01618533241b8512630ac28f12a",
+      "stderr_sha256": "190799b2ab16d4f8c44553f1e8aadabcbb28cf14788cc170ca3eb1eec7d36942"
+    }
+  ]
+}

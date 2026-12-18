@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "execution_mode": "retrospective_synthetic_probe_scoring",
+  "fresh_model_inference": false,
+  "benchmark_trials": 0,
+  "reference_sha256": "7bcdbac92668599f998cde68920e3310e6fb556f1031da493bc44c87fb61dc02",
+  "scorer_sha256": "7a5c395e1b8bbba4e30ab3733a1c34b6be2323b973a1297f3bc312d8f93aa028",
+  "normalization": "NFC and whitespace splitting; case, signs and punctuation preserved",
+  "cases": [
+    {
+      "case": "table",
+      "receipt_sha256": "1acfff4ee328b2babaebeb436c7ed315e9cbbe8028e9759b8f79701ccfb55427",
+      "reference": "Equipment Pressure kPa SYN-PROBE 12 SYN-CHECK 7",
+      "prediction": "",
+      "reference_words": 7,
+      "predicted_words": 0,
+      "word_edits": 7,
+      "word_error_rate": 1.0,
+      "exact_match": false
+    },
+    {
+      "case": "heading",
+      "receipt_sha256": "1f8d7a4c6374e9433f84ab97ce783a2904b5ac20a71fcc707762f60822d53a16",
+      "reference": "PROBE ONLY",
+      "prediction": "PROBE ONLY",
+      "reference_words": 2,
+      "predicted_words": 2,
+      "word_edits": 0,
+      "word_error_rate": 0.0,
+      "exact_match": true
+    }
+  ],
+  "summary": {
+    "cases": 2,
+    "reference_words": 9,
+    "word_edits": 7,
+    "micro_word_error_rate": 0.7777777777777778,
+    "exact_match_cases": 1
+  },
+  "limitation": "Two previously observed synthetic crops; not held-out or preregistered evaluation."
+}

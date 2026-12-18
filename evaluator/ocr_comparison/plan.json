@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "input_kind": "authored_synthetic_smoke_comparison",
+  "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "engine_sha256": "74b76a5b994adcc18be362bf64ed5118082b2401d5d9a35242e92fc4c62e2b4b",
+  "engine_version": "tesseract 5.5.0",
+  "language": "eng",
+  "oem": 1,
+  "psm": [
+    6,
+    11
+  ],
+  "thread_limit": 1,
+  "timeout_seconds": 30,
+  "cases": [
+    {
+      "id": "heading-pressure",
+      "image_sha256": "4cfc4050ef9dc54f797743c287c47200d2a5e8800a2906819d9e466e6829d7b0",
+      "reference": "Pump B pressure -14 kPa"
+    },
+    {
+      "id": "heading-temperature",
+      "image_sha256": "de6de7e3f3bbc0e77b72b3579b9079385f042de586a11358e2a7ef5da43c60f2",
+      "reference": "Cold room temperature -8 C"
+    },
+    {
+      "id": "table-pressure",
+      "image_sha256": "2073acd5aa1c752921e3f99e5c606f40948c9b3f26d9aab2cb9f8e94db3c9152",
+      "reference": "Unit Pressure kPa PUMP-B -14 PUMP-C 23"
+    },
+    {
+      "id": "table-temperature",
+      "image_sha256": "dd9aef56007975c45e75157e4d14bf6dcd9443785dffba5832cd13de2f7ad8fe",
+      "reference": "Room Temperature C COLD-A -8 WARM-B 19"
+    }
+  ]
+}

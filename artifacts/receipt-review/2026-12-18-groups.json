@@ -1,0 +1,49 @@
+{
+  "annotated": {
+    "grouped": {
+      "exact": 189,
+      "missing": 430,
+      "unknown": 0,
+      "wrong": 7
+    },
+    "pairs": {
+      "exact->exact": 169,
+      "exact->missing": 9,
+      "missing->exact": 20,
+      "missing->missing": 421,
+      "missing->wrong": 3,
+      "wrong->wrong": 4
+    },
+    "receipts": 626,
+    "same_row": {
+      "exact": 178,
+      "missing": 444,
+      "unknown": 0,
+      "wrong": 4
+    },
+    "unknown_gold": 35
+  },
+  "simulated_whitespace": {
+    "grouped": {
+      "exact": 27,
+      "missing": 599,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "pairs": {
+      "exact->exact": 20,
+      "exact->missing": 5,
+      "missing->exact": 7,
+      "missing->missing": 594
+    },
+    "receipts": 626,
+    "same_row": {
+      "exact": 25,
+      "missing": 601,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "unknown_gold": 35
+  },
+  "train_sha256": "101843b34710136a7a12d03343365e0ede2ac6e211d78ca5a2860e0dfc8da81f"
+}
