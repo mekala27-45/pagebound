@@ -39,15 +39,42 @@ The three new errors shared a GRAND TOTAL label and a separate colon.
 
 On simulated words, grouping recovered seven exact totals and lost five.
 Only 27 receipts produced candidates. Keep the current review policy.
-Inspect the vertical alignment of neighboring payment and change rows on
-development data before considering any new evaluation. No test split,
-OCR inference, payment reconciliation or export change was involved.
+
+## Which total does the reviewer need?
+
+For a reviewer checking what the customer paid after the coupon, show the
+printed grand total alongside the subtotal, discount, payment and change.
+Keep the benchmark reference visible as a separate field. A disagreement
+still counts as an error against that reference.
+
+On X51005719917 the reference is 60.60, printed beside SUB-TOTAL. Both
+60.60 less a 27.60 coupon and 50.00 tendered less 17.00 change give 33.00,
+the printed GRAND TOTAL. The other two mismatches above follow the same
+pattern.
+
+The [arithmetic audit](../artifacts/receipt-review/2026-12-18-subtotals.json)
+scans all 626 training receipts. It requires exactly one each of SUB-TOTAL,
+COUPON DISCOUNT, GRAND TOTAL, PAYMENT and CHANGE DUE. Each needs its own
+same-row price, with an optional separate colon. The audit uses integer
+cents and records zero-based label and price box indices. It reads the
+reference only after extracting all amounts.
+
+* Seven receipts met the criteria. The other 619 lacked a complete,
+  unambiguous match under this rule.
+* On all seven, both calculations agreed with the printed grand total.
+  Four references matched the grand total and three matched the subtotal.
+
+This is a development diagnostic prompted by observed failures. The small
+subset cannot establish label quality or accuracy across receipts. No
+reference corrections, test split access, fresh OCR or export changes.
 
 ## Replay with Python 3.12
 
 ```sh
 python -m evaluator.receipt_review.word_groups --fetch > groups.json
 diff -u artifacts/receipt-review/2026-12-18-groups.json groups.json
+python -m evaluator.receipt_review.subtotals --fetch > subtotals.json
+diff -u artifacts/receipt-review/2026-12-18-subtotals.json subtotals.json
 PYTHONPATH=src python -m unittest discover -s tests/unit -p 'test_word_groups.py'
 ```
 

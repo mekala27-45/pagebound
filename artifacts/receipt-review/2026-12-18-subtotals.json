@@ -1,0 +1,265 @@
+{
+  "both_match_grand_total": 7,
+  "complete": 7,
+  "incomplete_or_ambiguous": 619,
+  "reference_matches": {
+    "grand_total": 4,
+    "subtotal": 3
+  },
+  "rows": [
+    {
+      "after_coupon_cents": 3300,
+      "both_match_grand_total": true,
+      "fields": {
+        "change": {
+          "amount_box": 55,
+          "cents": 1700,
+          "label_box": 42
+        },
+        "coupon": {
+          "amount_box": 52,
+          "cents": 2760,
+          "label_box": 39
+        },
+        "grand_total": {
+          "amount_box": 53,
+          "cents": 3300,
+          "label_box": 40
+        },
+        "payment": {
+          "amount_box": 54,
+          "cents": 5000,
+          "label_box": 41
+        },
+        "subtotal": {
+          "amount_box": 51,
+          "cents": 6060,
+          "label_box": 38
+        }
+      },
+      "grouped_cents": 3300,
+      "id": "X51005719917",
+      "net_paid_cents": 3300,
+      "reference_cents": 6060,
+      "reference_matches": "subtotal"
+    },
+    {
+      "after_coupon_cents": 390,
+      "both_match_grand_total": true,
+      "fields": {
+        "change": {
+          "amount_box": 36,
+          "cents": 110,
+          "label_box": 34
+        },
+        "coupon": {
+          "amount_box": 27,
+          "cents": 2170,
+          "label_box": 25
+        },
+        "grand_total": {
+          "amount_box": 30,
+          "cents": 390,
+          "label_box": 28
+        },
+        "payment": {
+          "amount_box": 33,
+          "cents": 500,
+          "label_box": 31
+        },
+        "subtotal": {
+          "amount_box": 24,
+          "cents": 2560,
+          "label_box": 22
+        }
+      },
+      "grouped_cents": 390,
+      "id": "X51006414674",
+      "net_paid_cents": 390,
+      "reference_cents": 2560,
+      "reference_matches": "subtotal"
+    },
+    {
+      "after_coupon_cents": 1240,
+      "both_match_grand_total": true,
+      "fields": {
+        "change": {
+          "amount_box": 36,
+          "cents": 10,
+          "label_box": 34
+        },
+        "coupon": {
+          "amount_box": 28,
+          "cents": 920,
+          "label_box": 26
+        },
+        "grand_total": {
+          "amount_box": 59,
+          "cents": 1240,
+          "label_box": 29
+        },
+        "payment": {
+          "amount_box": 33,
+          "cents": 1250,
+          "label_box": 31
+        },
+        "subtotal": {
+          "amount_box": 25,
+          "cents": 2160,
+          "label_box": 23
+        }
+      },
+      "grouped_cents": 1240,
+      "id": "X51006414675",
+      "net_paid_cents": 1240,
+      "reference_cents": 2160,
+      "reference_matches": "subtotal"
+    },
+    {
+      "after_coupon_cents": 3090,
+      "both_match_grand_total": true,
+      "fields": {
+        "change": {
+          "amount_box": 54,
+          "cents": 7010,
+          "label_box": 52
+        },
+        "coupon": {
+          "amount_box": 45,
+          "cents": 1480,
+          "label_box": 43
+        },
+        "grand_total": {
+          "amount_box": 48,
+          "cents": 3090,
+          "label_box": 46
+        },
+        "payment": {
+          "amount_box": 51,
+          "cents": 10100,
+          "label_box": 49
+        },
+        "subtotal": {
+          "amount_box": 42,
+          "cents": 4570,
+          "label_box": 40
+        }
+      },
+      "grouped_cents": 3090,
+      "id": "X51006414711",
+      "net_paid_cents": 3090,
+      "reference_cents": 3090,
+      "reference_matches": "grand_total"
+    },
+    {
+      "after_coupon_cents": 3960,
+      "both_match_grand_total": true,
+      "fields": {
+        "change": {
+          "amount_box": 66,
+          "cents": 40,
+          "label_box": 64
+        },
+        "coupon": {
+          "amount_box": 57,
+          "cents": 1740,
+          "label_box": 55
+        },
+        "grand_total": {
+          "amount_box": 60,
+          "cents": 3960,
+          "label_box": 58
+        },
+        "payment": {
+          "amount_box": 63,
+          "cents": 4000,
+          "label_box": 61
+        },
+        "subtotal": {
+          "amount_box": 54,
+          "cents": 5700,
+          "label_box": 52
+        }
+      },
+      "grouped_cents": 3960,
+      "id": "X51006414712",
+      "net_paid_cents": 3960,
+      "reference_cents": 3960,
+      "reference_matches": "grand_total"
+    },
+    {
+      "after_coupon_cents": 720,
+      "both_match_grand_total": true,
+      "fields": {
+        "change": {
+          "amount_box": 46,
+          "cents": 280,
+          "label_box": 44
+        },
+        "coupon": {
+          "amount_box": 37,
+          "cents": 840,
+          "label_box": 35
+        },
+        "grand_total": {
+          "amount_box": 40,
+          "cents": 720,
+          "label_box": 38
+        },
+        "payment": {
+          "amount_box": 43,
+          "cents": 1000,
+          "label_box": 41
+        },
+        "subtotal": {
+          "amount_box": 34,
+          "cents": 1560,
+          "label_box": 32
+        }
+      },
+      "grouped_cents": 720,
+      "id": "X51006414721",
+      "net_paid_cents": 720,
+      "reference_cents": 720,
+      "reference_matches": "grand_total"
+    },
+    {
+      "after_coupon_cents": 670,
+      "both_match_grand_total": true,
+      "fields": {
+        "change": {
+          "amount_box": 46,
+          "cents": 4330,
+          "label_box": 44
+        },
+        "coupon": {
+          "amount_box": 37,
+          "cents": 890,
+          "label_box": 35
+        },
+        "grand_total": {
+          "amount_box": 40,
+          "cents": 670,
+          "label_box": 38
+        },
+        "payment": {
+          "amount_box": 43,
+          "cents": 5000,
+          "label_box": 41
+        },
+        "subtotal": {
+          "amount_box": 34,
+          "cents": 1560,
+          "label_box": 32
+        }
+      },
+      "grouped_cents": 670,
+      "id": "X51006913074",
+      "net_paid_cents": 670,
+      "reference_cents": 670,
+      "reference_matches": "grand_total"
+    }
+  ],
+  "train_sha256": "101843b34710136a7a12d03343365e0ede2ac6e211d78ca5a2860e0dfc8da81f",
+  "training_receipts": 626
+}
