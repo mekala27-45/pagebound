@@ -14,6 +14,19 @@ def grouped_amount(words, boxes):
         return None
     tokens = [" ".join(word.upper().split()) for word in words]
     anchor = next(i for i, token in enumerate(tokens) if token.rstrip(": ") in sroie.LABELS)
+    parts = row_parts(tokens, boxes, anchor)
+    if not parts:
+        return None
+    # A separate currency token belongs to the price, including after a colon.
+    if len(parts) >= 3 and parts[-2] == "RM":
+        parts[-2:] = ["RM " + parts[-1]]
+    if " ".join(parts[:-1]).rstrip(": ") not in sroie.LABELS:
+        return None
+    return sroie.cents(parts[-1]) or None
+
+
+def row_parts(tokens, boxes, anchor):
+    """Collect a non-overlapping row in page order around one label."""
     _, top, _, bottom = boxes[anchor]
     row = []
     for i, (left, y, right, end) in enumerate(boxes):
@@ -23,13 +36,7 @@ def grouped_amount(words, boxes):
     row.sort()
     if any(a[1] > b[0] for a, b in pairwise(row)):
         return None
-    parts = [token for _, _, token in row]
-    # A separate currency token belongs to the price, including after a colon.
-    if len(parts) >= 3 and parts[-2] == "RM":
-        parts[-2:] = ["RM " + parts[-1]]
-    if " ".join(parts[:-1]).rstrip(": ") not in sroie.LABELS:
-        return None
-    return sroie.cents(parts[-1]) or None
+    return [token for _, _, token in row]
 
 
 def split_words(words, boxes):
