@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Receipt review · Pagebound</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f5;color:#183635;font:15px/1.5 system-ui,sans-serif}
+header{background:#123633;color:white}header div,main,footer{max-width:1200px;margin:auto;padding:20px 3vw}
+header div,.intro,.controls{display:flex;align-items:center;gap:12px}header div,.intro{justify-content:space-between}
+header div{font-size:19px;font-weight:700;letter-spacing:-.6px}header span,.tag{font:600 11px/1.5 monospace;text-transform:uppercase;letter-spacing:1px}
+header span{color:#acdec9}.tag,small,footer,details{color:#506967}h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px}
+.intro{margin-bottom:20px}.controls{flex-wrap:wrap;font-size:13px}button{background:white;font:inherit;color:inherit;border:1px solid #d2ddda;border-radius:9px;cursor:pointer;text-align:left;padding:9px 12px}
+button:hover,button:focus-visible{border-color:#007368;outline:2px solid #65b8a8;outline-offset:1px}button:disabled{opacity:.45;cursor:default}
+.workspace{display:grid;grid-template-columns:206px 1fr;gap:18px}
+article{display:grid;grid-template-columns:minmax(240px, .9fr) minmax(310px,1.2fr);gap:18px}
+[hidden]{display:none!important}nav{display:flex;flex-direction:column;gap:7px}
+.case{font:600 14px/1.6 monospace;padding:13px 15px}.case small{display:block;font:13px/1.6 system-ui}
+.case[aria-pressed=true]{background:#155d53;color:white;border-color:#155d53}.case[aria-pressed=true] small{color:#d4f5e9}
+.paper,.detail{border-radius:13px;border:1px solid #d9e1df;padding:20px;min-width:0}
+.paper{background:#eaf0ed;text-align:center;align-self:start;position:sticky;top:12px}
+svg{background:white;display:block;height:min(60vh,580px);max-width:100%;margin:15px auto;box-shadow:0 4px 11px #18363516}
+.word{fill:#c6d5d3}.anchor{fill:#087569}.strip{fill:#ffb84e55;stroke:#b85e06;stroke-width:4}.mapped{fill:none;stroke:#973e03;stroke-width:3}
+.legend{font-size:12px}.legend b{color:#087569}.legend strong{color:#bf6104;margin-left:12px}
+.detail{background:white}h2{font-size:24px;letter-spacing:-.6px;margin:6px 0}
+.line{width:100%;display:block;margin-top:14px;border:1px solid #d6dfdc;border-radius:10px;padding:13px}
+.line[aria-pressed=true]{background:#fffbf1;border-color:#d28a39}.line b{display:flex;justify-content:space-between;align-items:center}
+.line div{margin:5px 0 8px 52px;min-height:25px;overflow-wrap:anywhere}
+.line span{display:inline-block;background:#e3f2ee;color:#165d51;font:600 13px/1.6 monospace;padding:2px 5px;margin-top:2px;border-radius:4px}
+.line .mask{color:#627172;background:#edf0ee}em{float:left;font:600 12px/2.3 system-ui;color:#516867}
+.line p,.line i{font-size:13px;color:#415856}summary{cursor:pointer}details{font-size:13px;margin-top:18px}
+code{overflow-wrap:anywhere;font-size:12px}footer{font-size:13px;padding-top:5px}footer p{margin-bottom:6px}a{color:inherit}
+@media(max-width:900px){.workspace{display:block}nav{flex-direction:row;overflow:auto;padding:5px;margin:0 -5px 12px}.case{white-space:nowrap}.intro{flex-wrap:wrap}}
+@media(max-width:640px){article{display:block}.paper{position:static;margin-bottom:10px;padding:12px}svg{height:270px}.detail{padding:16px}h1{font-size:26px}header span{font-size:10px}}
+</style></head><body>
+<header><div>Pagebound <span>Local evidence review</span></div></header>
+<main><div class="intro"><div><h1>Receipt review</h1><p>{{counts}}</p></div>
+<div class="controls"><label><input id="filter" type="checkbox"> Unresolved only</label>
+<button id="prev" aria-label="Previous receipt">←</button><span id="position" aria-live="polite"></span>
+<button id="next" aria-label="Next receipt">→</button></div></div>
+<noscript><style>article[hidden]{display:grid!important;margin-bottom:24px}nav,.controls{display:none}.workspace{display:block}@media(max-width:640px){article[hidden]{display:block!important}}</style>All receipts are shown. Enable JavaScript to select individual retry regions.</noscript>
+<div class="workspace"><nav aria-label="Receipts">{{buttons}}</nav>{{cases}}</div></main>
+<footer><p>Choose a retry row to locate it on the page. Dots hide text. Bare integers display as 1. Check every proposal against the original receipt before use.</p>
+{{source}} No payment or export decisions.</footer>
+<script>
+const cases = [...document.querySelectorAll('.case')];
+const pages = [...document.querySelectorAll('article')];
+const filter = document.querySelector('#filter');
+const prev = document.querySelector('#prev'), next = document.querySelector('#next');
+let selected = 0;
+function highlight(page, id) {
+  for (const button of page.querySelectorAll('button.line'))
+    button.setAttribute('aria-pressed', button.dataset.i === id);
+  for (const rect of page.querySelectorAll('.strip,.mapped'))
+    rect.style.display = rect.dataset.i === id ? '' : 'none';
+}
+function visible() { return cases.filter(c => !c.hidden); }
+function show(id) {
+  selected = id;
+  cases.forEach((button, i) => {
+    button.setAttribute('aria-pressed', id === i);
+    pages[i].hidden = id !== i;
+  });
+  const queue = visible(), index = queue.indexOf(cases[id]);
+  document.querySelector('#position').textContent = (index+1)+' / '+queue.length;
+  prev.disabled = index <= 0;
+  next.disabled = index === queue.length-1;
+  if (innerWidth <= 900) cases[id].parentElement.scrollLeft = cases[id].offsetLeft - 18;
+}
+function move(step) {
+  const queue = visible(), target = queue[queue.indexOf(cases[selected])+step];
+  if (target) show(Number(target.dataset.open));
+}
+cases.forEach((button, i) => {
+  button.onclick = () => show(i);
+  for (const row of pages[i].querySelectorAll('button.line'))
+    row.onclick = () => highlight(pages[i], row.dataset.i);
+  highlight(pages[i], '0');
+});
+filter.disabled = cases.every(c => c.dataset.pending === '0');
+filter.onchange = () => {
+  for (const c of cases) c.hidden = filter.checked && c.dataset.pending === '0';
+  show(cases[selected].hidden ? Number(visible()[0].dataset.open) : selected);
+};
+prev.onclick = () => move(-1);
+next.onclick = () => move(1);
+show(0);
+</script></body></html>

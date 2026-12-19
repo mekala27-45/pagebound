@@ -167,6 +167,17 @@ reference words and sparse mode 11 made 9. Both transcribed two crops exactly.
 The Iowa prices show why a spacing error can count as multiple word edits.
 See the [paired results and reproduction steps](docs/PUBLIC-OCR-2026-12-13.md).
 
+## Inspect receipt totals offline
+
+```sh
+python -m evaluator.receipt_review.review_desk > desk.html
+```
+
+Open `desk.html` and select X51005442378. Switch between the two readings
+of 10.00 to see why the receipt still needs review. This Python 3.12 demo
+uses masked training data and needs no downloads. The [review desk](docs/RECEIPT-DESK.md)
+also supports fresh local OCR on one JPEG or PNG.
+
 ## Review receipt totals before export
 
 ```sh
