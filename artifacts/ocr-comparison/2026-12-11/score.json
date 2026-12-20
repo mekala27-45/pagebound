@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "execution_mode": "frozen_synthetic_comparison_scoring",
+  "plan_sha256": "cc89f5319bc0e68c6b45dd5bbefac4448d2666cb5112c787e4e7da1030837358",
+  "receipt_sha256": "60f1cae073ed4c77b480e68ec05658b0b09de2f2cc68950a03fa93ce5a10968a",
+  "scorer_sha256": "f015513a56c31b50addb2a9caeea9bc0f5431af928bb0c26dfb5d7ed587e7466",
+  "benchmark_trials": 0,
+  "cases": [
+    {
+      "case": "heading-pressure",
+      "psm": 6,
+      "status": "success",
+      "prediction": "Pump B pressure -14 kPa",
+      "score": {
+        "reference_words": 5,
+        "predicted_words": 5,
+        "word_edits": 0,
+        "word_error_rate": 0.0,
+        "exact_match": true
+      }
+    },
+    {
+      "case": "heading-pressure",
+      "psm": 11,
+      "status": "success",
+      "prediction": "Pump B pressure -14 kPa",
+      "score": {
+        "reference_words": 5,
+        "predicted_words": 5,
+        "word_edits": 0,
+        "word_error_rate": 0.0,
+        "exact_match": true
+      }
+    },
+    {
+      "case": "heading-temperature",
+      "psm": 6,
+      "status": "success",
+      "prediction": "Cold room temperature -8 C",
+      "score": {
+        "reference_words": 5,
+        "predicted_words": 5,
+        "word_edits": 0,
+        "word_error_rate": 0.0,
+        "exact_match": true
+      }
+    },
+    {
+      "case": "heading-temperature",
+      "psm": 11,
+      "status": "success",
+      "prediction": "Cold room temperature -8 C",
+      "score": {
+        "reference_words": 5,
+        "predicted_words": 5,
+        "word_edits": 0,
+        "word_error_rate": 0.0,
+        "exact_match": true
+      }
+    },
+    {
+      "case": "table-pressure",
+      "psm": 6,
+      "status": "success",
+      "prediction": "",
+      "score": {
+        "reference_words": 7,
+        "predicted_words": 0,
+        "word_edits": 7,
+        "word_error_rate": 1.0,
+        "exact_match": false
+      }
+    },
+    {
+      "case": "table-pressure",
+      "psm": 11,
+      "status": "success",
+      "prediction": "Unit Pressure kPa PUMP-B -14 PUMP-C 23",
+      "score": {
+        "reference_words": 7,
+        "predicted_words": 7,
+        "word_edits": 0,
+        "word_error_rate": 0.0,
+        "exact_match": true
+      }
+    },
+    {
+      "case": "table-temperature",
+      "psm": 6,
+      "status": "success",
+      "prediction": "",
+      "score": {
+        "reference_words": 7,
+        "predicted_words": 0,
+        "word_edits": 7,
+        "word_error_rate": 1.0,
+        "exact_match": false
+      }
+    },
+    {
+      "case": "table-temperature",
+      "psm": 11,
+      "status": "success",
+      "prediction": "Room Temperature C COLD-A -8 WARM-B 19",
+      "score": {
+        "reference_words": 7,
+        "predicted_words": 7,
+        "word_edits": 0,
+        "word_error_rate": 0.0,
+        "exact_match": true
+      }
+    }
+  ],
+  "summary": {
+    "6": {
+      "planned_cases": 4,
+      "failed_cases": 0,
+      "score": {
+        "cases": 4,
+        "reference_words": 24,
+        "word_edits": 14,
+        "micro_word_error_rate": 0.5833333333333334,
+        "exact_match_cases": 2
+      }
+    },
+    "11": {
+      "planned_cases": 4,
+      "failed_cases": 0,
+      "score": {
+        "cases": 4,
+        "reference_words": 24,
+        "word_edits": 0,
+        "micro_word_error_rate": 0.0,
+        "exact_match_cases": 4
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "arms": {
+    "baseline": {
+      "correct": 33,
+      "review": 34,
+      "unknown": 0,
+      "wrong": 1
+    },
+    "confidence": {
+      "correct": 33,
+      "review": 34,
+      "unknown": 0,
+      "wrong": 1
+    },
+    "full": {
+      "correct": 31,
+      "review": 37,
+      "unknown": 0,
+      "wrong": 0
+    }
+  },
+  "pairs": {
+    "baseline->confidence": {
+      "changed_amounts": 0,
+      "transitions": {
+        "correct->correct": 33,
+        "review->review": 34,
+        "wrong->wrong": 1
+      }
+    },
+    "baseline->full": {
+      "changed_amounts": 0,
+      "transitions": {
+        "correct->correct": 27,
+        "correct->review": 6,
+        "review->correct": 4,
+        "review->review": 30,
+        "wrong->review": 1
+      }
+    },
+    "confidence->full": {
+      "changed_amounts": 0,
+      "transitions": {
+        "correct->correct": 27,
+        "correct->review": 6,
+        "review->correct": 4,
+        "review->review": 30,
+        "wrong->review": 1
+      }
+    }
+  },
+  "plan_sha256": "1925042d5eac837bfd3b4803df447d4f1e5b1fd1a13aaf55b996609404407efb",
+  "receipts": 68,
+  "unknown_gold": 4
+}

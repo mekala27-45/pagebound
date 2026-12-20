@@ -1,0 +1,66 @@
+{
+  "archive_sha256": "0f0b6179172c37147bc22f7f50fc702fb0b4eca5d659c8ec4f5ff8d7715e299c",
+  "extra_calls": 8,
+  "extra_pixels": 1116688,
+  "pairs": {
+    "exact->exact": 2,
+    "missing->missing": 4
+  },
+  "training": {
+    "X51005301667": {
+      "after": null,
+      "before": null,
+      "lines": [
+        "unreadable"
+      ],
+      "reason": "incomplete_evidence",
+      "reference_cents": 3980
+    },
+    "X51005442378": {
+      "after": null,
+      "before": null,
+      "lines": [
+        "layout",
+        "layout"
+      ],
+      "reason": "incomplete_evidence",
+      "reference_cents": 1000
+    },
+    "X51005746140": {
+      "after": null,
+      "before": null,
+      "lines": [
+        "auxiliary",
+        "unreadable"
+      ],
+      "reason": "incomplete_evidence",
+      "reference_cents": 6335
+    },
+    "X51006329399": {
+      "after": null,
+      "before": null,
+      "lines": [
+        "unreadable",
+        "unreadable",
+        "unreadable"
+      ],
+      "reason": "incomplete_evidence",
+      "reference_cents": 1215
+    },
+    "X51006554833": {
+      "after": 2890,
+      "before": 2890,
+      "lines": [],
+      "reason": "first_pass",
+      "reference_cents": 2890
+    },
+    "X51007391372": {
+      "after": 5200,
+      "before": 5200,
+      "lines": [],
+      "reason": "first_pass",
+      "reference_cents": 5200
+    }
+  },
+  "unknown_gold": 0
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "reference_kind": "original PDF authoring strings, independent of OCR output",
+  "annotation_timing": "retrospective after observing December 9 probe outcomes",
+  "authoring_script_sha256": "9bbb9351e7167ee898b99ecf3ab0ad7654a1d2831a3f6b6c3640079eb8121b4a",
+  "cases": [
+    {
+      "id": "table",
+      "text": "Equipment Pressure kPa SYN-PROBE 12 SYN-CHECK 7",
+      "receipt_sha256": "1acfff4ee328b2babaebeb436c7ed315e9cbbe8028e9759b8f79701ccfb55427"
+    },
+    {
+      "id": "heading",
+      "text": "PROBE ONLY",
+      "receipt_sha256": "1f8d7a4c6374e9433f84ab97ce783a2904b5ac20a71fcc707762f60822d53a16"
+    }
+  ]
+}

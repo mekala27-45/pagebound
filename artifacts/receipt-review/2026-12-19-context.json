@@ -1,0 +1,138 @@
+{
+  "annotated": {
+    "changed": {},
+    "context": {
+      "exact": 189,
+      "missing": 430,
+      "unknown": 0,
+      "wrong": 7
+    },
+    "grouped": {
+      "exact": 189,
+      "missing": 430,
+      "unknown": 0,
+      "wrong": 7
+    },
+    "pairs": {
+      "exact->exact": 189,
+      "missing->missing": 430,
+      "wrong->wrong": 7
+    },
+    "receipts": 626,
+    "unknown_gold": 35
+  },
+  "simulated_whitespace": {
+    "changed": {
+      "X00016469676": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 2000,
+        "reference_cents": 2000
+      },
+      "X51005301667": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 3980,
+        "reference_cents": 3980
+      },
+      "X51005442378": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 1000,
+        "reference_cents": 1000
+      },
+      "X51005712039": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 900,
+        "reference_cents": 900
+      },
+      "X51005745188": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 4800,
+        "reference_cents": 4800
+      },
+      "X51005746140": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 6335,
+        "reference_cents": 6335
+      },
+      "X51005757286": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 800,
+        "reference_cents": 800
+      },
+      "X51006329399": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 1215,
+        "reference_cents": 1215
+      },
+      "X51006387812": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 1237,
+        "reference_cents": 1237
+      },
+      "X51006554833": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 2890,
+        "reference_cents": 2890
+      },
+      "X51006555570": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 7810,
+        "reference_cents": 7810
+      },
+      "X51006620161": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 11000,
+        "reference_cents": 11000
+      },
+      "X51007391372": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 5200,
+        "reference_cents": 5200
+      },
+      "X51007419197": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 600,
+        "reference_cents": 600
+      },
+      "X51008123586": {
+        "baseline_cents": null,
+        "outcome": "exact",
+        "proposal_cents": 770,
+        "reference_cents": 770
+      }
+    },
+    "context": {
+      "exact": 42,
+      "missing": 584,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "grouped": {
+      "exact": 27,
+      "missing": 599,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "pairs": {
+      "exact->exact": 27,
+      "missing->exact": 15,
+      "missing->missing": 584
+    },
+    "receipts": 626,
+    "unknown_gold": 35
+  },
+  "train_sha256": "101843b34710136a7a12d03343365e0ede2ac6e211d78ca5a2860e0dfc8da81f"
+}

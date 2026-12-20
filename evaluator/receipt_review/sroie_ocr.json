@@ -1,0 +1,74 @@
+{
+  "revision": "bffe40c26759f3376ec2b3ae9031dbba54cd587c",
+  "engine": "/usr/bin/tesseract",
+  "model": "/usr/share/tesseract-ocr/5/tessdata/eng.traineddata",
+  "engine_sha256": "74b76a5b994adcc18be362bf64ed5118082b2401d5d9a35242e92fc4c62e2b4b",
+  "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "evaluator_sha256": "dde37267ee42075d3ed600a687f3b128af8d1e5b199aa0efead1b3ec66ac7574",
+  "diagnostic": [
+    "X51006619869",
+    "X51006620182",
+    "X51006912959",
+    "X51007391390"
+  ],
+  "holdout": [
+    "X51005663307",
+    "X51005230648",
+    "X51006414715",
+    "X51007225406",
+    "X51005587261",
+    "X51006334927",
+    "X51007579714",
+    "X51006619842"
+  ],
+  "images": {
+    "X51006619869": {
+      "viewer_row": 261,
+      "sha256": "7d24164a1312a3f1aae763f960b1bd4c4dfa0783fc7c0b9510c41bd505df0bd7"
+    },
+    "X51006620182": {
+      "viewer_row": 263,
+      "sha256": "0bc0c39e199c6be5494165bcf7000689ffd708db08f1c2159c5e7624aabc2de4"
+    },
+    "X51006912959": {
+      "viewer_row": 278,
+      "sha256": "0d46b81d83d7ac1c582073aa7b40541fabc328ff68397d642d5ecdffe4a42562"
+    },
+    "X51007391390": {
+      "viewer_row": 315,
+      "sha256": "340a109eea7209a8fd0dcf6b395c629c9682061fc848772db5f98e70c2b23f3b"
+    },
+    "X51005663307": {
+      "viewer_row": 58,
+      "sha256": "64a60f685ed4770c7cf097150d8f6e612f46227b1054dc2550b7a3d029a9a134"
+    },
+    "X51005230648": {
+      "viewer_row": 6,
+      "sha256": "7b6e9ddf9980a450c283fe73c423b7a95835ac3fde344de2520abd05d2ae876c"
+    },
+    "X51006414715": {
+      "viewer_row": 194,
+      "sha256": "76072d9f678a001f79b5db354b2282d29a423160c004c6b6c9a058beaf28ef0d"
+    },
+    "X51007225406": {
+      "viewer_row": 291,
+      "sha256": "d5a107764b3b3afb2888e13c692fa6f1ee06c319e714a9abec43a57bd3700014"
+    },
+    "X51005587261": {
+      "viewer_row": 51,
+      "sha256": "88590bda23381d7d238ee603f6ec7f6dc384d58b38e998703c782f335670294b"
+    },
+    "X51006334927": {
+      "viewer_row": 162,
+      "sha256": "b65d1bd439774c684e1f247b81c0f08aeeec7f0ed0c7a9284c102b6539e60176"
+    },
+    "X51007579714": {
+      "viewer_row": 317,
+      "sha256": "5e7e65266e1696b9d9847e25bb22796cef7f63080add3ffdd737fcd7d3b78e60"
+    },
+    "X51006619842": {
+      "viewer_row": 259,
+      "sha256": "8fd647b47ecc6404e007cc5ee6b98311c800595a9dbbf2b2ee7c55684db4ea7b"
+    }
+  }
+}

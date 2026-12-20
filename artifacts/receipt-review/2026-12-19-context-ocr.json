@@ -1,0 +1,80 @@
+{
+  "rows": {
+    "X51005301667": {
+      "context": "missing",
+      "context_cents": null,
+      "grouped": "missing",
+      "grouped_cents": null,
+      "label": "unique_label",
+      "reference_cents": 3980,
+      "words": 191
+    },
+    "X51005442378": {
+      "context": "missing",
+      "context_cents": null,
+      "grouped": "missing",
+      "grouped_cents": null,
+      "label": "multiple_labels",
+      "reference_cents": 1000,
+      "words": 133
+    },
+    "X51005746140": {
+      "context": "missing",
+      "context_cents": null,
+      "grouped": "missing",
+      "grouped_cents": null,
+      "label": "multiple_labels",
+      "reference_cents": 6335,
+      "words": 89
+    },
+    "X51006329399": {
+      "context": "missing",
+      "context_cents": null,
+      "grouped": "missing",
+      "grouped_cents": null,
+      "label": "multiple_labels",
+      "reference_cents": 1215,
+      "words": 120
+    },
+    "X51006554833": {
+      "context": "exact",
+      "context_cents": 2890,
+      "grouped": "missing",
+      "grouped_cents": null,
+      "label": "multiple_labels",
+      "reference_cents": 2890,
+      "words": 110
+    },
+    "X51007391372": {
+      "context": "exact",
+      "context_cents": 5200,
+      "grouped": "exact",
+      "grouped_cents": 5200,
+      "label": "unique_label",
+      "reference_cents": 5200,
+      "words": 108
+    }
+  },
+  "selected_training": {
+    "context": {
+      "exact": 2,
+      "missing": 4,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "grouped": {
+      "exact": 1,
+      "missing": 5,
+      "unknown": 0,
+      "wrong": 0
+    },
+    "pairs": {
+      "exact->exact": 1,
+      "missing->exact": 1,
+      "missing->missing": 4
+    },
+    "receipts": 6,
+    "unknown_gold": 0
+  },
+  "streams_sha256": "d1a8ecc7cbae032789318fc7ab188a1618d15f4b696a089ac08cdaee74255039"
+}

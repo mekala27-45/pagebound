@@ -1,0 +1,42 @@
+{
+  "revision": "bffe40c26759f3376ec2b3ae9031dbba54cd587c",
+  "engine": "/usr/bin/tesseract",
+  "model": "/usr/share/tesseract-ocr/5/tessdata/eng.traineddata",
+  "engine_sha256": "74b76a5b994adcc18be362bf64ed5118082b2401d5d9a35242e92fc4c62e2b4b",
+  "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "sources": {
+    "artifacts/receipt-review/2026-12-19-context.json": "4ac5f990207c0bac2a980037fbd9ad74d9ed145d897645037c9cae0254194285",
+    "evaluator/receipt_review/sroie.json": "f6e7aa63ab243367acab9c2f86aec4714876d2b78dc085c179c1b1e6a31997c0",
+    "evaluator/receipt_review/sroie.py": "dde37267ee42075d3ed600a687f3b128af8d1e5b199aa0efead1b3ec66ac7574",
+    "evaluator/receipt_review/sroie_ocr.py": "94a350689531937d2531bca156a54f24714f274cb28cd5f7276f8bf6c8cd825a",
+    "evaluator/receipt_review/word_groups.py": "427c3b3e2e59bb56708fa8dbd28df338418b250c032e1035d2191377de2294ec",
+    "evaluator/receipt_review/total_context.py": "3c91f4e53fb69ca67cc2883c1a3d7132429fd09279eba5358b748ce4bd36e369",
+    "src/pagebound/receipt.py": "e57df5edaa028febe74d211a9bd195b2b5ee49e3c195d89aba36bfec408d85c3"
+  },
+  "images": {
+    "X51007391372": {
+      "viewer_row": 516,
+      "sha256": "14875b2df67d0fd890915003b70e804d79a2ca4044175ac9d795f179a426d16f"
+    },
+    "X51006329399": {
+      "viewer_row": 238,
+      "sha256": "a90db0c346eabb52adb6aa27b71d0e675920d14a2a2fe57cb43665af460f825a"
+    },
+    "X51005301667": {
+      "viewer_row": 17,
+      "sha256": "bece70fe9b753cfba1c486f61a975820765e394518ffe5f3dc29ff167f857d80"
+    },
+    "X51006554833": {
+      "viewer_row": 324,
+      "sha256": "0fddc4149bd65678a4d64ceecac6294fa5bfeb84e2ec22e690b946d7d4aca686"
+    },
+    "X51005442378": {
+      "viewer_row": 52,
+      "sha256": "9cb544fec6267b8bf12d88b3f7fe262e6bb9e799f86a25d40a2a33397a2bc705"
+    },
+    "X51005746140": {
+      "viewer_row": 189,
+      "sha256": "95bea8a284217fe33ee75ad450ec260902301755f3eefecf8ca998d27ca4a9be"
+    }
+  }
+}
