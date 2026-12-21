@@ -1,0 +1,47 @@
+# Local receipt decisions
+
+The retained review desk shows masked word boxes and row retries. That is useful for locating a disputed number, but a reviewer still needs the original pixels and a durable record of the choice. This local workflow adds those two steps without changing OCR, the receipt rules, or the public demo.
+
+## Try it with a fictional receipt
+
+Use Python 3.12, Pillow, and an existing Tesseract installation with English data. Keep the evidence directory outside any published repository. The original image stays on your machine.
+
+```sh
+export PYTHONPATH=src
+mkdir -p /tmp/pagebound-example
+python - <<'PY'
+from PIL import Image, ImageDraw, ImageFont
+image = Image.new("RGB", (640, 260), "white")
+draw = ImageDraw.Draw(image)
+font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 28)
+for y, line in [(20, "DEMO SHOP"), (80, "ITEM             12.34"),
+                (150, "TOTAL            12.34")]:
+    draw.text((20, y), line, fill="black", font=font)
+image.save("/tmp/pagebound-example/source.png")
+PY
+```
+
+From the repository root (or using its absolute path in PYTHONPATH), run:
+
+```sh
+export PYTHONPATH="$PWD/src:$PWD"
+python -m evaluator.receipt_review.local_audit prepare /tmp/pagebound-example/source.png /tmp/pagebound-example/evidence
+```
+
+Open the retained `evidence/review.html` and the numbered original-pixel crop PNGs. If no label can be located, the crop contains the entire receipt. These files are private review materials. For the synthetic example the expected total is 1234 cents. Use the actual visible proposal and pixels before recording any decision.
+
+```sh
+python -m evaluator.receipt_review.local_audit record /tmp/pagebound-example/source.png /tmp/pagebound-example/evidence /tmp/pagebound-example/review.sqlite approve --reviewer fixture --test-assisted
+python -m evaluator.receipt_review.local_audit audit /tmp/pagebound-example/source.png /tmp/pagebound-example/evidence /tmp/pagebound-example/review.sqlite > /tmp/pagebound-example/audit.json
+```
+
+An operator can use `correct --cents 1234` if the proposal differs, or `reject` without a total. For an actual human decision, supply the operator's label and omit `--test-assisted`. No payment or bookkeeping record is written. Repeating the identical decision returns the original timestamp, while a conflicting decision on the same evidence raises an error.
+
+## Verification and boundaries
+
+```sh
+PYTHONPATH=src python -m unittest discover -s tests/unit -p test_local_receipt_audit.py -v
+PYTHONPATH=src python -m unittest discover -s tests/demo -p test_local_receipt_crops.py -v
+```
+
+The audit binds the exact source, decoded raster, OCR plan, extraction, crops, report and decision. Hashes detect changed bytes; they do not authenticate the receipt or prove the operator's judgment. SQLite is local and decisions are immutable through this command, not protected against someone directly modifying the database. No raw receipt, OCR text, or audit output is published. The generated fixture and mocked crop case are development checks, not a held-out accuracy evaluation or measured human-time study.
