@@ -44,4 +44,6 @@ PYTHONPATH=src python -m unittest discover -s tests/unit -p test_local_receipt_a
 PYTHONPATH=src python -m unittest discover -s tests/demo -p test_local_receipt_crops.py -v
 ```
 
+On export, the tool checks that the stored decision belongs to the verified evidence. It rebuilds the decision using the same rules as the original write and requires an exact match to the stored JSON, including its canonical formatting. For example, an approval must have the proposed amount, and a rejection must have no accepted amount. A consistent rewrite of the entire record can still pass these checks.
+
 The audit binds the exact source, decoded raster, OCR plan, extraction, crops, report and decision. Hashes detect changed bytes; they do not authenticate the receipt or prove the operator's judgment. SQLite is local and decisions are immutable through this command, not protected against someone directly modifying the database. No raw receipt, OCR text, or audit output is published. The generated fixture and mocked crop case are development checks, not a held-out accuracy evaluation or measured human-time study.

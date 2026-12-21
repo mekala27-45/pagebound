@@ -113,9 +113,7 @@ def _positive_cents(value):
     return type(value) is int and 0 < value <= 999_999_999_999
 
 
-def record(directory, source, database, action, cents, reviewer, *, mode="operator_assisted"):
-    """A decision is immutable. Repeating the same decision returns its first record."""
-    key, evidence = verify(directory, source)
+def _decision(key, evidence, action, cents, reviewer, mode):
     proposed = evidence["proposal_cents"]
     if not isinstance(reviewer, str) or not reviewer.strip() or len(reviewer) > 120:
         raise ValueError("Provide a reviewer label")
@@ -130,9 +128,15 @@ def record(directory, source, database, action, cents, reviewer, *, mode="operat
             raise ValueError("Correct requires a different positive total in cents")
     elif action != "reject" or cents is not None:
         raise ValueError("Reject cannot carry a total")
-    decision = dict(evidence_sha256=key, source_sha256=evidence["source_sha256"],
-                    proposal_cents=proposed, action=action, accepted_cents=cents,
-                    reviewer=reviewer, execution_mode=mode)
+    return dict(evidence_sha256=key, source_sha256=evidence["source_sha256"],
+                proposal_cents=proposed, action=action, accepted_cents=cents,
+                reviewer=reviewer, execution_mode=mode)
+
+
+def record(directory, source, database, action, cents, reviewer, *, mode="operator_assisted"):
+    """A decision is immutable. Repeating the same decision returns its first record."""
+    key, evidence = verify(directory, source)
+    decision = _decision(key, evidence, action, cents, reviewer, mode)
     body = canonical(decision).decode()
     with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute(
@@ -159,7 +163,18 @@ def audit(directory, source, database):
         row = connection.execute("SELECT body, recorded_at FROM reviews WHERE evidence=?", (key,)).fetchone()
     if row is None:
         raise ValueError("No decision for this evidence")
-    return {"evidence": evidence, "decision": dict(json.loads(row[0]), recorded_at=row[1])}
+    # The lookup key alone cannot catch a decision copied from another receipt.
+    try:
+        stored = json.loads(row[0])
+        action = stored["action"]
+        replacement = stored["accepted_cents"] if action == "correct" else None
+        expected = _decision(key, evidence, action, replacement,
+                             stored["reviewer"], stored["execution_mode"])
+        if row[0] != canonical(expected).decode():
+            raise ValueError("Decision fields do not match the receipt")
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError("Stored decision is invalid for this evidence") from error
+    return {"evidence": evidence, "decision": dict(expected, recorded_at=row[1])}
 
 
 def main():
