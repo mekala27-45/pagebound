@@ -56,8 +56,10 @@ def run(stages,state,dsn):
     with checkpoint_store(dsn) as saver:
         graph=graph_builder(stages).compile(checkpointer=saver)
         config={"configurable":{"thread_id":state["run_id"]}}
+        # A stage can commit outside LangGraph and then lose its process.
+        # Persist each preceding checkpoint before the next stage can start.
         prior=graph.get_state(config)
         if prior.values:
             if prior.values.get("bindings_digest")!=state["bindings_digest"]:raise ContractError("Stale graph generation")
-            return graph.invoke(None,config) if prior.next else prior.values
-        return graph.invoke(state,config)
+            return graph.invoke(None,config,durability="sync") if prior.next else prior.values
+        return graph.invoke(state,config,durability="sync")
