@@ -51,6 +51,8 @@ An operator can use `correct --cents 1234` if the proposal differs, or `reject` 
 
 ## Export a batch
 
+Both `evidence.json` and the batch manifest must use unique field names within each JSON object, including each crop. A repeated field stops recording or export even if its last value matches the original. Whitespace and field order can change without invalidating an approval.
+
 Keep a private JSON manifest beside the receipt files. Each entry names the original source and its retained evidence directory. Relative paths are resolved from the manifest's directory, not the working directory. For the example above, save the following as `/tmp/pagebound-example/batch.json`:
 
 ```json
