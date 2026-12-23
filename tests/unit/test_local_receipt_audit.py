@@ -1,9 +1,14 @@
+import json
+import os
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from pagebound.identity import canonical, digest, file_digest
+from evaluator.receipt_review import local_audit
 from evaluator.receipt_review.local_audit import audit, record
 
 
@@ -12,6 +17,7 @@ class LocalReceiptAuditTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
+        self.root = root
         self.source = root / "receipt.png"
         self.source.write_bytes(b"synthetic source bytes")
         self.desk = root / "desk"
@@ -125,6 +131,107 @@ class LocalReceiptAuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.decide("reject", 1200)
         self.assertIsNone(self.decide("reject")["accepted_cents"])
+
+    def batch(self, entries):
+        path = self.root / "batch.json"
+        path.write_text(json.dumps([
+            {"source": str(source.relative_to(self.root)),
+             "evidence": str(evidence.relative_to(self.root))}
+            for evidence, source in entries
+        ]), encoding="utf-8")
+        return path
+
+    def run_batch_cli(self, path):
+        root = Path(__file__).resolve().parents[2]
+        return subprocess.run(
+            [sys.executable, "-m", "evaluator.receipt_review.local_audit",
+             "audit-batch", str(path), str(self.db)],
+            cwd=root, env={**os.environ, "PYTHONPATH": str(root / "src")},
+            capture_output=True, text=True,
+        )
+
+    def second_receipt(self, label):
+        source = self.root / f"{label}.png"
+        source.write_bytes(label.encode())
+        evidence = self.root / label
+        evidence.mkdir()
+        for name in ("review.html", "crop-1.png"):
+            (evidence / name).write_bytes((self.desk / name).read_bytes())
+        (evidence / "evidence.json").write_bytes(canonical({
+            **self.manifest, "source_sha256": file_digest(source)
+        }))
+        return evidence, source
+
+    def test_batch_lists_approved_corrected_rejected_and_pending_in_input_order(self):
+        approved = self.decide()
+        second = self.second_receipt("corrected")
+        corrected = record(*second, self.db, "correct", 1250, "fixture", mode="test_assisted")
+        third = self.second_receipt("rejected")
+        rejected = record(*third, self.db, "reject", None, "fixture", mode="test_assisted")
+        fourth = self.second_receipt("pending")
+        path = self.batch([fourth, second, (self.desk, self.source), third])
+        before = file_digest(self.db)
+        result = local_audit.audit_batch(path, self.db)
+        self.assertEqual(result["counts"], {"approve": 1, "correct": 1, "reject": 1, "pending": 1})
+        self.assertEqual([row["decision"] for row in result["rows"]],
+                         [None, corrected, approved, rejected])
+        self.assertEqual(result["rows"][0]["evidence_sha256"],
+                         digest(json.loads((fourth[0] / "evidence.json").read_text())))
+        self.assertEqual(file_digest(self.db), before)
+        self.assertEqual(local_audit.audit_batch(path, self.db), result)
+        cli = self.run_batch_cli(path)
+        self.assertEqual(cli.returncode, 0, cli.stderr)
+        self.assertEqual(json.loads(cli.stdout), result)
+
+    def test_batch_never_reuses_a_decision_for_updated_evidence(self):
+        self.decide()
+        self.manifest["proposal_cents"] = 1235
+        self.save()
+        result = local_audit.audit_batch(self.batch([(self.desk, self.source)]), self.db)
+        self.assertEqual(result["counts"]["pending"], 1)
+        self.assertIsNone(result["rows"][0]["decision"])
+
+    def test_batch_rejects_two_evidence_versions_for_the_same_source(self):
+        self.decide()
+        copied = self.second_receipt("another-version")
+        copied[1].write_bytes(self.source.read_bytes())
+        (copied[0] / "evidence.json").write_bytes(canonical({
+            **self.manifest, "proposal_cents": 1235
+        }))
+        for duplicate in ((self.desk, self.source), copied):
+            with self.subTest(duplicate=duplicate), self.assertRaisesRegex(
+                    ValueError, "Duplicate receipt source"):
+                local_audit.audit_batch(self.batch([(self.desk, self.source), duplicate]), self.db)
+
+    def test_batch_refuses_changed_evidence_or_invalid_decision(self):
+        self.decide()
+        second = self.second_receipt("second")
+        record(*second, self.db, "approve", None, "fixture", mode="test_assisted")
+        path = self.batch([(self.desk, self.source), second])
+        (second[0] / "crop-1.png").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "Crop no longer"):
+            local_audit.audit_batch(path, self.db)
+        cli = self.run_batch_cli(path)
+        self.assertNotEqual(cli.returncode, 0)
+        self.assertIn("ValueError: Crop no longer matches evidence", cli.stderr)
+        self.assertEqual(cli.stdout, "")
+        (second[0] / "crop-1.png").write_bytes((self.desk / "crop-1.png").read_bytes())
+        with sqlite3.connect(self.db) as connection:
+            connection.execute("UPDATE reviews SET body='{}'")
+        with self.assertRaisesRegex(ValueError, "Stored decision"):
+            local_audit.audit_batch(path, self.db)
+
+    def test_batch_rejects_invalid_manifest_and_does_not_create_database(self):
+        path = self.batch([(self.desk, self.source)])
+        with self.assertRaisesRegex(ValueError, "No review database"):
+            local_audit.audit_batch(path, self.db)
+        self.assertFalse(self.db.exists())
+        self.decide()
+        for bad in ({}, [], [None], [{"source": "receipt.png"}],
+                    [{"source": "", "evidence": "desk"}]):
+            path.write_text(json.dumps(bad))
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "Batch manifest"):
+                local_audit.audit_batch(path, self.db)
 
 
 if __name__ == "__main__":

@@ -49,6 +49,22 @@ Use `/tmp/pagebound-example/full` as the evidence directory for both `record` an
 
 An operator can use `correct --cents 1234` if the proposal differs, or `reject` without a total. For an actual human decision, supply the operator's label and omit `--test-assisted`. No payment or bookkeeping record is written. Repeating the identical decision returns the original timestamp, while a conflicting decision on the same evidence raises an error.
 
+## Export a batch
+
+Keep a private JSON manifest beside the receipt files. Each entry names the original source and its retained evidence directory. Relative paths are resolved from the manifest's directory, not the working directory. For the example above, save the following as `/tmp/pagebound-example/batch.json`:
+
+```json
+[
+  {"source": "source.png", "evidence": "evidence"}
+]
+```
+
+```sh
+python -m evaluator.receipt_review.local_audit audit-batch /tmp/pagebound-example/batch.json /tmp/pagebound-example/review.sqlite > /tmp/pagebound-example/batch-audit.json
+```
+
+The database must already exist and contain the review table. The output keeps manifest order, lists every receipt with its evidence digest and decision, and counts approvals, corrections, rejections and pending reviews. A pending row has a null decision, including when there is an older decision for different evidence. The exporter uses one read-only database snapshot. It refuses duplicate source bytes (including multiple versions of evidence for one receipt), changed evidence and invalid stored decisions instead of returning a partial batch. This is a private review-status report, not an accounting import.
+
 ## Verification and boundaries
 
 ```sh
