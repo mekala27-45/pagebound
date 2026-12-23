@@ -1,5 +1,6 @@
 """Build an offline review desk from the frozen replay or one local receipt."""
 import argparse
+from base64 import b64encode
 import csv
 from hashlib import sha256
 from html import escape
@@ -96,7 +97,7 @@ def chips(tokens):
                     f'<span>{escape(t)}</span>' for t in tokens)
 
 
-def ticket(key, fingerprint, stream, page, result):
+def ticket(key, fingerprint, stream, page, result, *, source_png=None):
     words, boxes = stream
     w, h = page["size"]
     ids = retry.anchors(words)
@@ -118,20 +119,29 @@ def ticket(key, fingerprint, stream, page, result):
     if not cards:
         for i in ids:
             cards.append(f'<div class="line"><em>Page</em><div>{chips(row_parts(words, boxes, i))}</div></div>')
+    context = ""
+    if source_png is not None:
+        encoded = b64encode(source_png).decode("ascii")
+        context = f"""<details open><summary>Full receipt · private</summary>
+        <p>Check the full receipt for a different amount due before approving.</p>
+        <img alt="Full receipt before cropping" style="max-width:100%;height:auto"
+             src="data:image/png;base64,{encoded}"></details>"""
     return f"""<article hidden>
     <section class="paper"><div class="tag">Source geometry · {w} × {h} px</div>
     <svg viewBox="0 0 {w} {h}" role="img" aria-label="Masked word boxes and active retry strip">
     {''.join(marks)}</svg><div class="legend"><b>■</b> Total label <strong>■</strong> Retry region</div></section>
     <section class="detail"><div class="tag">{escape(key)} · {len(words)} words</div>
     <h2>{state}</h2><p>{MESSAGES[result['reason']]}</p>
-    {''.join(cards)}<details><summary>Evidence identity</summary>
+    {context}{''.join(cards)}<details><summary>Evidence identity</summary>
     <p>Source SHA-256</p><code>{fingerprint}</code>
     {''.join(f'<p>Row {i+1} crop SHA-256</p><code>{line["png_sha256"]}</code>' for i,line in enumerate(page["lines"]))}
     </details></section></article>"""
 
 
-def render(cases, *, demo):
+def render(cases, *, demo, source_png=None):
     cases = sorted(cases, key=lambda c: (c[-1]["after"] is not None, c[0]))
+    if source_png is not None and (demo or len(cases) != 1):
+        raise ValueError("Full context requires a single local receipt")
     buttons = []
     count = 0
     for i, (key, _, _, page, result) in enumerate(cases):
@@ -144,9 +154,11 @@ def render(cases, *, demo):
     source = ("Huang et al. · ICDAR 2019 SROIE via jsdnrs · "
               '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · '
               "Selected training JPEGs, masked OCR replay." if demo else "Local image · fresh OCR.")
-    return TEMPLATE.read_text(encoding="utf-8").replace("{{source}}", source).replace(
+    template = TEMPLATE.read_text(encoding="utf-8").replace(
+        "{{image_policy}}", "img-src data:; " if source_png is not None else "")
+    return template.replace("{{source}}", source).replace(
         "{{counts}}", f"{count} unresolved / {len(cases)} receipts").replace(
-        "{{buttons}}", "".join(buttons)).replace("{{cases}}", "".join(ticket(*c) for c in cases))
+        "{{buttons}}", "".join(buttons)).replace("{{cases}}", "".join(ticket(*c, source_png=source_png) for c in cases))
 
 
 def main():

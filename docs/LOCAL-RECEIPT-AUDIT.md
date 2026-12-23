@@ -35,6 +35,18 @@ python -m evaluator.receipt_review.local_audit record /tmp/pagebound-example/sou
 python -m evaluator.receipt_review.local_audit audit /tmp/pagebound-example/source.png /tmp/pagebound-example/evidence /tmp/pagebound-example/review.sqlite > /tmp/pagebound-example/audit.json
 ```
 
+## Check the full receipt
+
+A row labeled TOTAL can precede a different amount due. To see the entire receipt alongside the proposal, prepare a separate private review directory with the same fictional image:
+
+```sh
+python -m evaluator.receipt_review.local_audit prepare /tmp/pagebound-example/source.png /tmp/pagebound-example/full --include-source
+```
+
+Open `full/review.html`. The expanded Full receipt section contains the **unmasked image**, including any sensitive text. Keep the HTML private. The PNG is built from the same verified pixels as the crops. It contains no camera metadata and needs no network connection. The default report and the public replay still show masked geometry.
+
+Use `/tmp/pagebound-example/full` as the evidence directory for both `record` and `audit`. The report digest changes, so a decision from the crop-only review does not carry over. This option leaves the OCR proposal unchanged.
+
 An operator can use `correct --cents 1234` if the proposal differs, or `reject` without a total. For an actual human decision, supply the operator's label and omit `--test-assisted`. No payment or bookkeeping record is written. Repeating the identical decision returns the original timestamp, while a conflicting decision on the same evidence raises an error.
 
 ## Verification and boundaries

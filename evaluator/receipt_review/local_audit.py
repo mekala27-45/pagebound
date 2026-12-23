@@ -16,7 +16,7 @@ from . import context_ocr, review_desk, row_retry, sroie, total_context, word_gr
 from pagebound import geometry
 
 
-def prepare(source, model, output):
+def prepare(source, model, output, *, include_source=False):
     """Keep the original pixels locally; never include an automatic decision."""
     from PIL import Image
 
@@ -73,8 +73,17 @@ def prepare(source, model, output):
             with image.crop(rect) as crop:
                 crop.save(output / name)
             crops.append({"file": name, "bounds": rect, "sha256": file_digest(output / name)})
+        source_png = None
+        if include_source:
+            # Retain visible context without copying camera metadata or file paths.
+            buffer = BytesIO()
+            with image.convert("RGBA") as pixels:
+                pixels.info.clear()
+                pixels.save(buffer, format="PNG")
+            source_png = buffer.getvalue()
     report = output / "review.html"
-    report.write_text(review_desk.render([case], demo=False), encoding="utf-8")
+    html = review_desk.render([case], demo=False, source_png=source_png)
+    report.write_text(html, encoding="utf-8")
     manifest = {
         "schema_version": 1, "source_sha256": source_sha, "size": [width, height],
         "raster_sha256": raster_sha, "plan": plan, "plan_sha256": digest(plan),
@@ -183,6 +192,8 @@ def main():
     build = commands.add_parser("prepare")
     build.add_argument("source", type=Path)
     build.add_argument("output", type=Path)
+    build.add_argument("--include-source", action="store_true",
+                       help="Embed the full unmasked receipt in the private review HTML")
     build.add_argument("--model", type=Path, default=Path("/usr/share/tesseract-ocr/5/tessdata/eng.traineddata"))
     for name in ("record", "audit"):
         command = commands.add_parser(name)
@@ -196,7 +207,7 @@ def main():
             command.add_argument("--test-assisted", action="store_true")
     args = parser.parse_args()
     if args.command == "prepare":
-        result = prepare(args.source, args.model, args.output)
+        result = prepare(args.source, args.model, args.output, include_source=args.include_source)
     elif args.command == "record":
         result = record(args.evidence, args.source, args.database, args.action, args.cents,
                         args.reviewer, mode="test_assisted" if args.test_assisted else "operator_assisted")
