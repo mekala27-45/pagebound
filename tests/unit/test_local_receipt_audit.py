@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from pagebound.identity import canonical, digest, file_digest
@@ -43,7 +44,7 @@ class LocalReceiptAuditTests(unittest.TestCase):
     def test_retry_and_reopen_return_original_decision(self):
         first = self.decide()
         self.assertEqual(first, self.decide())
-        with sqlite3.connect(self.db) as connection:
+        with closing(sqlite3.connect(self.db)) as connection, connection:
             self.assertEqual(connection.execute("SELECT count(*) FROM reviews").fetchone()[0], 1)
         self.assertEqual(audit(self.desk, self.source, self.db)["decision"], first)
         self.assertEqual(first["accepted_cents"], 1234)
@@ -56,7 +57,7 @@ class LocalReceiptAuditTests(unittest.TestCase):
         self.manifest["source_sha256"] = file_digest(self.source)
         self.save()
         second = self.decide("reject")
-        with sqlite3.connect(self.db) as connection:
+        with closing(sqlite3.connect(self.db)) as connection, connection:
             connection.execute(
                 "UPDATE reviews SET body=(SELECT body FROM reviews WHERE evidence=?) "
                 "WHERE evidence=?", (first["evidence_sha256"], second["evidence_sha256"])
@@ -71,7 +72,7 @@ class LocalReceiptAuditTests(unittest.TestCase):
                         {"source_sha256": "c" * 64}, {"action": "reject"},
                         {"execution_mode": "unknown"}, {"reviewer": " "}):
             with self.subTest(changes=changes):
-                with sqlite3.connect(self.db) as connection:
+                with closing(sqlite3.connect(self.db)) as connection, connection:
                     connection.execute("UPDATE reviews SET body=?",
                                        (canonical({**decision, **changes}).decode(),))
                 with self.assertRaisesRegex(ValueError, "Stored decision"):
@@ -79,7 +80,7 @@ class LocalReceiptAuditTests(unittest.TestCase):
 
     def test_audit_rejects_duplicate_json_fields_even_if_the_last_value_matches(self):
         self.decide()
-        with sqlite3.connect(self.db) as connection:
+        with closing(sqlite3.connect(self.db)) as connection, connection:
             body = connection.execute("SELECT body FROM reviews").fetchone()[0]
             connection.execute("UPDATE reviews SET body=?", ('{"accepted_cents":1,' + body[1:],))
         with self.assertRaisesRegex(ValueError, "Stored decision"):
@@ -216,7 +217,7 @@ class LocalReceiptAuditTests(unittest.TestCase):
         self.assertIn("ValueError: Crop no longer matches evidence", cli.stderr)
         self.assertEqual(cli.stdout, "")
         (second[0] / "crop-1.png").write_bytes((self.desk / "crop-1.png").read_bytes())
-        with sqlite3.connect(self.db) as connection:
+        with closing(sqlite3.connect(self.db)) as connection, connection:
             connection.execute("UPDATE reviews SET body='{}'")
         with self.assertRaisesRegex(ValueError, "Stored decision"):
             local_audit.audit_batch(path, self.db)
