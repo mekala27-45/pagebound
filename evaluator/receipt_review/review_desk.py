@@ -52,6 +52,8 @@ def png_pixels(image):
     """Adapt local CMYK JPEG pixels for PNG output without changing the replay."""
     if image.mode == "CMYK":
         with image.convert("RGB") as rgb:
+            # Pillow 13.0 can copy the CMYK profile onto the new RGB pixels.
+            rgb.info.pop("icc_profile", None)
             yield rgb
     else:
         yield image
