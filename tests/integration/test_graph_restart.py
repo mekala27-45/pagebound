@@ -10,6 +10,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+from pagebound.graph import checkpoint_store, graph_builder
 from pagebound.persistence.store import Store
 
 CHILD = r'''
@@ -48,6 +49,16 @@ class GraphRestartTests(unittest.TestCase):
         crashed = subprocess.run([sys.executable, "-c", CHILD, run_id, "crash"], env=env,
                                  text=True, capture_output=True, timeout=60)
         self.assertEqual(crashed.returncode, 86, crashed.stderr)
+        # The process died inside infer, after the physical stage committed.
+        # Admit's checkpoint must already be durable, with infer pending.
+        with checkpoint_store(dsn) as saver:
+            graph = graph_builder({"admit": lambda state: {},
+                                   "infer": lambda state: {}}).compile(checkpointer=saver)
+            prior = graph.get_state({"configurable": {"thread_id": run_id}})
+            self.assertEqual(prior.values["events"], ["admit"])
+            self.assertEqual(prior.values["request"], {"execution_mode": "contract_fixture"})
+            self.assertEqual(prior.next, ("infer",))
+            self.assertNotIn("result", prior.values)
         resumed = subprocess.run([sys.executable, "-c", CHILD, run_id, "resume"], env=env,
                                  text=True, capture_output=True, timeout=60)
         self.assertEqual(resumed.returncode, 0, resumed.stderr)
@@ -55,3 +66,7 @@ class GraphRestartTests(unittest.TestCase):
         self.assertEqual(result["state"]["result"]["execution_mode"], "contract_fixture")
         self.assertEqual(result["state"]["events"], ["admit", "resume"])
         self.assertNotEqual(result["reader_pid"], result["state"]["result"]["producer_pid"])
+        repeated = subprocess.run([sys.executable, "-c", CHILD, run_id, "resume"], env=env,
+                                  text=True, capture_output=True, timeout=60)
+        self.assertEqual(repeated.returncode, 0, repeated.stderr)
+        self.assertEqual(json.loads(repeated.stdout)["state"], result["state"])
