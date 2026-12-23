@@ -1,4 +1,5 @@
 import json
+import os
 import sqlite3
 import subprocess
 import sys
@@ -140,6 +141,15 @@ class LocalReceiptAuditTests(unittest.TestCase):
         ]), encoding="utf-8")
         return path
 
+    def run_batch_cli(self, path):
+        root = Path(__file__).resolve().parents[2]
+        return subprocess.run(
+            [sys.executable, "-m", "evaluator.receipt_review.local_audit",
+             "audit-batch", str(path), str(self.db)],
+            cwd=root, env={**os.environ, "PYTHONPATH": str(root / "src")},
+            capture_output=True, text=True,
+        )
+
     def second_receipt(self, label):
         source = self.root / f"{label}.png"
         source.write_bytes(label.encode())
@@ -169,11 +179,8 @@ class LocalReceiptAuditTests(unittest.TestCase):
                          digest(json.loads((fourth[0] / "evidence.json").read_text())))
         self.assertEqual(file_digest(self.db), before)
         self.assertEqual(local_audit.audit_batch(path, self.db), result)
-        cli = subprocess.run(
-            [sys.executable, "-m", "evaluator.receipt_review.local_audit",
-             "audit-batch", str(path), str(self.db)],
-            check=True, capture_output=True, text=True,
-        )
+        cli = self.run_batch_cli(path)
+        self.assertEqual(cli.returncode, 0, cli.stderr)
         self.assertEqual(json.loads(cli.stdout), result)
 
     def test_batch_never_reuses_a_decision_for_updated_evidence(self):
@@ -204,12 +211,9 @@ class LocalReceiptAuditTests(unittest.TestCase):
         (second[0] / "crop-1.png").write_bytes(b"changed")
         with self.assertRaisesRegex(ValueError, "Crop no longer"):
             local_audit.audit_batch(path, self.db)
-        cli = subprocess.run(
-            [sys.executable, "-m", "evaluator.receipt_review.local_audit",
-             "audit-batch", str(path), str(self.db)],
-            capture_output=True, text=True,
-        )
+        cli = self.run_batch_cli(path)
         self.assertNotEqual(cli.returncode, 0)
+        self.assertIn("ValueError: Crop no longer matches evidence", cli.stderr)
         self.assertEqual(cli.stdout, "")
         (second[0] / "crop-1.png").write_bytes((self.desk / "crop-1.png").read_bytes())
         with sqlite3.connect(self.db) as connection:
