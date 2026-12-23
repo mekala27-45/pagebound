@@ -1,17 +1,20 @@
 """Source crop checks using generated pixels and a synthetic extraction result."""
+from base64 import b64decode
+from io import BytesIO
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from PIL import Image
+from PIL import Image, PngImagePlugin
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from pagebound.identity import file_digest
+from evaluator.receipt_review import review_desk
 from evaluator.receipt_review.local_audit import prepare, verify
 
 
@@ -24,7 +27,10 @@ class LocalReceiptCropTests(unittest.TestCase):
             engine.write_bytes(b"synthetic engine")
             image = Image.new("RGB", (100, 80), "white")
             image.putpixel((3, 25), (12, 40, 90))
-            image.save(source)
+            image.putpixel((12, 65), (30, 60, 90))  # Later amount due outside the total row.
+            metadata = PngImagePlugin.PngInfo()
+            metadata.add_text("Comment", "private camera note")
+            image.save(source, pnginfo=metadata)
             case = ("Local receipt", file_digest(source),
                     [["TOTAL", "12.34"], [[1, 20, 31, 30], [60, 20, 95, 30]]],
                     {"size": (100, 80), "lines": []},
@@ -33,6 +39,8 @@ class LocalReceiptCropTests(unittest.TestCase):
                     "evaluator.receipt_review.local_audit.subprocess.check_output", return_value=b"synthetic version\n"), patch(
                     "evaluator.receipt_review.local_audit.review_desk.local", return_value=case):
                 manifest = prepare(source, model, output)
+                full = root / "full"
+                expanded = prepare(source, model, full, include_source=True)
                 with self.assertRaises(FileExistsError):
                     prepare(source, model, output)
             self.assertEqual(manifest["plan"]["model_sha256"], file_digest(model))
@@ -40,6 +48,26 @@ class LocalReceiptCropTests(unittest.TestCase):
             self.assertEqual(manifest["crops"][0]["bounds"], [0, 15, 100, 35])
             with Image.open(output / "crop-1.png") as crop:
                 self.assertEqual(crop.tobytes(), image.crop((0, 15, 100, 35)).tobytes())
+
+            self.assertNotIn("data:image", (output / "review.html").read_text())
+            self.assertEqual(expanded["crops"], manifest["crops"])
+            self.assertEqual(expanded["proposal_cents"], manifest["proposal_cents"])
+            self.assertNotEqual(verify(full, source)[0], verify(output, source)[0])
+            report = full / "review.html"
+            html = report.read_text(encoding="utf-8")
+            self.assertIn("img-src data:", html)
+            encoded = html.split('src="data:image/png;base64,')[1].split('"')[0]
+            with Image.open(BytesIO(b64decode(encoded, validate=True))) as shown:
+                self.assertEqual(shown.size, image.size)
+                self.assertEqual(shown.convert("RGB").tobytes(), image.tobytes())
+                self.assertNotIn("Comment", shown.info)
+            report.write_text(html.replace(encoded, ""), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Review report changed"):
+                verify(full, source)
+
+    def test_public_demo_cannot_include_source_pixels(self):
+        with self.assertRaisesRegex(ValueError, "single local receipt"):
+            review_desk.render([("example", {"after": None})], demo=True, source_png=b"private")
 
 
 if __name__ == "__main__":
