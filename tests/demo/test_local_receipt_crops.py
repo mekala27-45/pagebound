@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from pagebound.identity import file_digest
-from evaluator.receipt_review import review_desk
+from evaluator.receipt_review import review_desk, row_retry
 from evaluator.receipt_review.local_audit import prepare, verify
 
 
@@ -64,6 +64,55 @@ class LocalReceiptCropTests(unittest.TestCase):
             report.write_text(html.replace(encoded, ""), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Review report changed"):
                 verify(full, source)
+
+    def test_cmyk_jpeg_exports_decoded_rgb_crop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "receipt.jpg"
+            model = root / "eng.traineddata"
+            engine = root / "engine"
+            output = root / "desk"
+            model.write_bytes(b"synthetic model")
+            engine.write_bytes(b"synthetic engine")
+            image = Image.new("CMYK", (100, 80), (0, 0, 0, 0))
+            image.putpixel((3, 25), (12, 40, 90, 20))
+            image.save(source, format="JPEG")
+            case = ("Local receipt", file_digest(source),
+                    [["TOTAL", "12.34"], [[1, 20, 31, 30], [60, 20, 95, 30]]],
+                    {"size": (100, 80), "lines": []},
+                    {"before": 1234, "after": 1234, "reason": "first_pass", "readings": []})
+            with patch("evaluator.receipt_review.local_audit.shutil.which", return_value=str(engine)), patch(
+                    "evaluator.receipt_review.local_audit.subprocess.check_output", return_value=b"synthetic version\n"), patch(
+                    "evaluator.receipt_review.local_audit.review_desk.local", return_value=case):
+                manifest = prepare(source, model, output, include_source=True)
+            self.assertEqual(manifest, verify(output, source)[1])
+            self.assertEqual(manifest["source_sha256"], file_digest(source))
+            bounds = manifest["crops"][0]["bounds"]
+            self.assertEqual(bounds, [0, 15, 100, 35])
+            with Image.open(source) as decoded, Image.open(output / "crop-1.png") as crop:
+                self.assertEqual(decoded.mode, "CMYK")
+                self.assertEqual(crop.mode, "RGB")
+                self.assertEqual(crop.tobytes(), decoded.crop(bounds).convert("RGB").tobytes())
+
+    def test_cmyk_row_retry_encodes_rgb_before_scaling(self):
+        for mode in ("RGB", "CMYK"):
+            with self.subTest(mode=mode):
+                image = Image.new("RGB", (100, 80), "white")
+                image.putpixel((3, 25), (12, 40, 90))
+                image = image.convert(mode)
+                bounds = [0, 15, 100, 35]
+                expected = image.crop(bounds).convert("RGB").resize(
+                    (200, 40), Image.Resampling.BICUBIC)
+                tsv = (b"level\tleft\ttop\twidth\theight\ttext\n"
+                       b"5\t2\t10\t60\t20\tTOTAL\n"
+                       b"5\t120\t10\t70\t20\t12.34\n")
+                with patch("evaluator.receipt_review.row_retry.subprocess.check_output", return_value=tsv) as ocr:
+                    result = row_retry.recognize(image, bounds, {"engine": "tesseract", "model": "eng.traineddata"})
+                with Image.open(BytesIO(ocr.call_args.kwargs["input"])) as png:
+                    self.assertEqual(png.mode, "RGB")
+                    self.assertEqual(png.size, (200, 40))
+                    self.assertEqual(png.tobytes(), expected.tobytes())
+                self.assertEqual(result["stream"][0], ["TOTAL", "12.34"])
 
     def test_public_demo_cannot_include_source_pixels(self):
         with self.assertRaisesRegex(ValueError, "single local receipt"):
