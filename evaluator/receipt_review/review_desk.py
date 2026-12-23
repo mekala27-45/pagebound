@@ -1,6 +1,7 @@
 """Build an offline review desk from the frozen replay or one local receipt."""
 import argparse
 from base64 import b64encode
+from contextlib import contextmanager
 import csv
 from hashlib import sha256
 from html import escape
@@ -46,6 +47,16 @@ def archived():
         yield key, plan["images"][key]["sha256"], records[key]["stream"], page, results[key]
 
 
+@contextmanager
+def png_pixels(image):
+    """Adapt local CMYK JPEG pixels for PNG output without changing the replay."""
+    if image.mode == "CMYK":
+        with image.convert("RGB") as rgb:
+            yield rgb
+    else:
+        yield image
+
+
 def local(path, model):
     from PIL import Image
 
@@ -76,7 +87,8 @@ def local(path, model):
         if retry.anchors(tokens) != retry.anchors(words):
             raise ValueError("Projection changed anchors")
         before, reason, jobs = retry.schedule(tokens, boxes, *image.size)
-        lines = [dict(j, **retry.recognize(image, j["bounds"], plan)) for j in jobs]
+        with png_pixels(image) as pixels:
+            lines = [dict(j, **retry.recognize(pixels, j["bounds"], plan)) for j in jobs]
         readings = [retry.inspect_line(boxes[j["anchor"]], j["bounds"], j) for j in lines]
         after, reason = retry.decide(readings) if jobs else (before, reason)
         page = dict(size=image.size, lines=lines)

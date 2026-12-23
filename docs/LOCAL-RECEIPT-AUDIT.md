@@ -28,7 +28,7 @@ export PYTHONPATH="$PWD/src:$PWD"
 python -m evaluator.receipt_review.local_audit prepare /tmp/pagebound-example/source.png /tmp/pagebound-example/evidence
 ```
 
-Open the retained `evidence/review.html` and the numbered original-pixel crop PNGs. If no label can be located, the crop contains the entire receipt. These files are private review materials. For the synthetic example the expected total is 1234 cents. Use the actual visible proposal and pixels before recording any decision.
+Open the retained `evidence/review.html` and the numbered original-pixel crop PNGs. For CMYK JPEGs, crops use Pillow’s RGB conversion without resampling; the source and decoded raster digests still describe the original. If no label can be located, the crop contains the entire receipt. These files are private review materials. For the synthetic example the expected total is 1234 cents. Use the actual visible proposal and pixels before recording any decision.
 
 ```sh
 python -m evaluator.receipt_review.local_audit record /tmp/pagebound-example/source.png /tmp/pagebound-example/evidence /tmp/pagebound-example/review.sqlite approve --reviewer fixture --test-assisted
