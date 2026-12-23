@@ -76,7 +76,7 @@ class LocalReceiptCropTests(unittest.TestCase):
             engine.write_bytes(b"synthetic engine")
             image = Image.new("CMYK", (100, 80), (0, 0, 0, 0))
             image.putpixel((3, 25), (12, 40, 90, 20))
-            image.save(source, format="JPEG")
+            image.save(source, format="JPEG", icc_profile=b"synthetic CMYK profile")
             case = ("Local receipt", file_digest(source),
                     [["TOTAL", "12.34"], [[1, 20, 31, 30], [60, 20, 95, 30]]],
                     {"size": (100, 80), "lines": []},
@@ -91,6 +91,8 @@ class LocalReceiptCropTests(unittest.TestCase):
             self.assertEqual(bounds, [0, 15, 100, 35])
             with Image.open(source) as decoded, Image.open(output / "crop-1.png") as crop:
                 self.assertEqual(decoded.mode, "CMYK")
+                self.assertEqual(decoded.info["icc_profile"], b"synthetic CMYK profile")
+                self.assertNotIn("icc_profile", crop.info)
                 self.assertEqual(crop.mode, "RGB")
                 self.assertEqual(crop.tobytes(), decoded.crop(bounds).convert("RGB").tobytes())
 
@@ -110,7 +112,8 @@ class LocalReceiptCropTests(unittest.TestCase):
                 model.write_bytes(b"synthetic model")
                 image = Image.new("RGB", (100, 80), "white")
                 image.putpixel((3, 25), (12, 40, 90))
-                image.convert(mode).save(source, format="JPEG")
+                profile = f"synthetic {mode} profile".encode()
+                image.convert(mode).save(source, format="JPEG", icc_profile=profile)
                 with patch("evaluator.receipt_review.review_desk.shutil.which", return_value="tesseract"), patch(
                         "evaluator.receipt_review.review_desk.subprocess.check_output",
                         side_effect=[page_tsv, *rows]) as ocr:
@@ -128,6 +131,10 @@ class LocalReceiptCropTests(unittest.TestCase):
                         with Image.open(BytesIO(call.kwargs["input"])) as png:
                             self.assertEqual(png.mode, "RGB")
                             self.assertEqual(png.size, (200, 40))
+                            if mode == "RGB":
+                                self.assertEqual(png.info["icc_profile"], profile)
+                            else:
+                                self.assertNotIn("icc_profile", png.info)
                             self.assertEqual(png.tobytes(), expected.tobytes())
 
     def test_public_demo_cannot_include_source_pixels(self):
