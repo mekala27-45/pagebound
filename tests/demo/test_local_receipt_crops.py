@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from pagebound.identity import file_digest
-from evaluator.receipt_review import review_desk, row_retry
+from evaluator.receipt_review import review_desk
 from evaluator.receipt_review.local_audit import prepare, verify
 
 
@@ -94,25 +94,41 @@ class LocalReceiptCropTests(unittest.TestCase):
                 self.assertEqual(crop.mode, "RGB")
                 self.assertEqual(crop.tobytes(), decoded.crop(bounds).convert("RGB").tobytes())
 
-    def test_cmyk_row_retry_encodes_rgb_before_scaling(self):
+    def test_cmyk_local_row_retries_encode_rgb_before_scaling(self):
+        header = b"level\tleft\ttop\twidth\theight\ttext\n"
+        page_tsv = (header + b"5\t1\t20\t30\t10\tTOTAL\n"
+                    b"5\t60\t20\t35\t10\t12.34\n"
+                    b"5\t1\t50\t30\t10\tTOTAL\n"
+                    b"5\t60\t50\t35\t10\t16.00\n")
+        rows = [header + b"5\t2\t10\t60\t20\tTOTAL\n"
+                b"5\t120\t10\t70\t20\t" + amount + b"\n"
+                for amount in (b"12.34", b"16.00")]
         for mode in ("RGB", "CMYK"):
-            with self.subTest(mode=mode):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                source, model = root / "receipt.jpg", root / "eng.traineddata"
+                model.write_bytes(b"synthetic model")
                 image = Image.new("RGB", (100, 80), "white")
                 image.putpixel((3, 25), (12, 40, 90))
-                image = image.convert(mode)
-                bounds = [0, 15, 100, 35]
-                expected = image.crop(bounds).convert("RGB").resize(
-                    (200, 40), Image.Resampling.BICUBIC)
-                tsv = (b"level\tleft\ttop\twidth\theight\ttext\n"
-                       b"5\t2\t10\t60\t20\tTOTAL\n"
-                       b"5\t120\t10\t70\t20\t12.34\n")
-                with patch("evaluator.receipt_review.row_retry.subprocess.check_output", return_value=tsv) as ocr:
-                    result = row_retry.recognize(image, bounds, {"engine": "tesseract", "model": "eng.traineddata"})
-                with Image.open(BytesIO(ocr.call_args.kwargs["input"])) as png:
-                    self.assertEqual(png.mode, "RGB")
-                    self.assertEqual(png.size, (200, 40))
-                    self.assertEqual(png.tobytes(), expected.tobytes())
-                self.assertEqual(result["stream"][0], ["TOTAL", "12.34"])
+                image.convert(mode).save(source, format="JPEG")
+                with patch("evaluator.receipt_review.review_desk.shutil.which", return_value="tesseract"), patch(
+                        "evaluator.receipt_review.review_desk.subprocess.check_output",
+                        side_effect=[page_tsv, *rows]) as ocr:
+                    case = review_desk.local(source, model)
+                self.assertEqual(ocr.call_count, 3)
+                self.assertEqual(ocr.call_args_list[0].kwargs["input"], source.read_bytes())
+                self.assertEqual(case[1], file_digest(source))
+                self.assertEqual(case[4]["reason"], "competing_totals")
+                self.assertIsNone(case[4]["after"])
+                with Image.open(source) as decoded:
+                    for call, line in zip(ocr.call_args_list[1:], case[3]["lines"], strict=True):
+                        bounds = line["bounds"]
+                        expected = decoded.crop(bounds).convert("RGB").resize(
+                            (200, 40), Image.Resampling.BICUBIC)
+                        with Image.open(BytesIO(call.kwargs["input"])) as png:
+                            self.assertEqual(png.mode, "RGB")
+                            self.assertEqual(png.size, (200, 40))
+                            self.assertEqual(png.tobytes(), expected.tobytes())
 
     def test_public_demo_cannot_include_source_pixels(self):
         with self.assertRaisesRegex(ValueError, "single local receipt"):

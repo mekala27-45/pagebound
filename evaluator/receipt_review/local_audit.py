@@ -70,8 +70,8 @@ def prepare(source, model, output, *, include_source=False):
         crops = []
         for i, rect in enumerate(bounds, 1):
             name = f"crop-{i}.png"
-            with row_retry.png_crop(image, rect) as crop:
-                crop.save(output / name)
+            with image.crop(rect) as crop, review_desk.png_pixels(crop) as pixels:
+                pixels.save(output / name)
             crops.append({"file": name, "bounds": rect, "sha256": file_digest(output / name)})
         source_png = None
         if include_source:

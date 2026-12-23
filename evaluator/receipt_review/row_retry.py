@@ -86,22 +86,14 @@ def decide(readings):
     return (prices[0], "retry_proposal") if prices else (None, "no_final_total")
 
 
-def png_crop(image, bounds):
-    """Use displayable RGB pixels for CMYK JPEGs, which PNG cannot encode."""
-    crop = image.crop(bounds)
-    if crop.mode == "CMYK":
-        with crop:
-            return crop.convert("RGB")
-    return crop
-
-
 def recognize(image, bounds, plan):
     from PIL import Image
 
-    with png_crop(image, bounds) as strip, BytesIO() as buf:
-        with strip.resize((2 * strip.width, 2 * strip.height), Image.Resampling.BICUBIC) as scaled:
-            scaled.save(buf, format="PNG")
-        png = buf.getvalue()
+    strip = image.crop(bounds)
+    scaled = strip.resize((2 * strip.width, 2 * strip.height), Image.Resampling.BICUBIC)
+    buf = BytesIO()
+    scaled.save(buf, format="PNG")
+    png = buf.getvalue()
     line = dict(png_sha256=sha256(png).hexdigest())
     try:
         raw = subprocess.check_output(
