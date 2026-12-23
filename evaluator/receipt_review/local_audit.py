@@ -1,4 +1,4 @@
-"""Local receipt review: retain evidence, record a decision, export an audit row."""
+"""Local receipt review: retain evidence, record decisions, export audit records."""
 
 import argparse
 from contextlib import closing
@@ -163,15 +163,19 @@ def record(directory, source, database, action, cents, reviewer, *, mode="operat
     return dict(decision, recorded_at=stamp)
 
 
-def audit(directory, source, database):
-    key, evidence = verify(directory, source)
-    # Avoid silently creating a new database when asked to export.
-    if not Path(database).is_file():
+def _open_audit_database(database):
+    path = Path(database).resolve()
+    if not path.is_file():
         raise ValueError("No review database")
-    with closing(sqlite3.connect(database)) as connection, connection:
-        row = connection.execute("SELECT body, recorded_at FROM reviews WHERE evidence=?", (key,)).fetchone()
+    return sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+
+
+def _read_decision(connection, key, evidence):
+    row = connection.execute(
+        "SELECT body, recorded_at FROM reviews WHERE evidence=?", (key,)
+    ).fetchone()
     if row is None:
-        raise ValueError("No decision for this evidence")
+        return None
     # The lookup key alone cannot catch a decision copied from another receipt.
     try:
         stored = json.loads(row[0])
@@ -183,7 +187,48 @@ def audit(directory, source, database):
             raise ValueError("Decision fields do not match the receipt")
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError("Stored decision is invalid for this evidence") from error
-    return {"evidence": evidence, "decision": dict(expected, recorded_at=row[1])}
+    return dict(expected, recorded_at=row[1])
+
+
+def audit(directory, source, database):
+    key, evidence = verify(directory, source)
+    with closing(_open_audit_database(database)) as connection:
+        decision = _read_decision(connection, key, evidence)
+    if decision is None:
+        raise ValueError("No decision for this evidence")
+    return {"evidence": evidence, "decision": decision}
+
+
+def audit_batch(manifest_path, database):
+    """Export one row per verified source, including receipts awaiting review."""
+    manifest_path = Path(manifest_path)
+    entries = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("Batch manifest must be a nonempty list of receipts")
+    verified = []
+    sources = set()
+    for entry in entries:
+        if (not isinstance(entry, dict) or set(entry) != {"source", "evidence"}
+                or any(not isinstance(value, str) or not value.strip()
+                       for value in entry.values())):
+            raise ValueError("Batch manifest entries require source and evidence paths")
+        key, evidence = verify(manifest_path.parent / entry["evidence"],
+                               manifest_path.parent / entry["source"])
+        source = evidence["source_sha256"]
+        if source in sources:
+            raise ValueError("Duplicate receipt source in batch manifest")
+        sources.add(source)
+        verified.append((key, evidence))
+    rows = []
+    counts = dict(approve=0, correct=0, reject=0, pending=0)
+    # Keep the entire export on one SQLite read snapshot.
+    with closing(_open_audit_database(database)) as connection, connection:
+        connection.execute("BEGIN")
+        for key, evidence in verified:
+            decision = _read_decision(connection, key, evidence)
+            counts["pending" if decision is None else decision["action"]] += 1
+            rows.append(dict(evidence_sha256=key, evidence=evidence, decision=decision))
+    return {"counts": counts, "rows": rows}
 
 
 def main():
@@ -205,12 +250,17 @@ def main():
             command.add_argument("--cents", type=int)
             command.add_argument("--reviewer", required=True)
             command.add_argument("--test-assisted", action="store_true")
+    batch = commands.add_parser("audit-batch")
+    batch.add_argument("manifest", type=Path)
+    batch.add_argument("database", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
         result = prepare(args.source, args.model, args.output, include_source=args.include_source)
     elif args.command == "record":
         result = record(args.evidence, args.source, args.database, args.action, args.cents,
                         args.reviewer, mode="test_assisted" if args.test_assisted else "operator_assisted")
+    elif args.command == "audit-batch":
+        result = audit_batch(args.manifest, args.database)
     else:
         result = audit(args.evidence, args.source, args.database)
     print(json.dumps(result, indent=2))
