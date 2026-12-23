@@ -94,10 +94,20 @@ def prepare(source, model, output, *, include_source=False):
     return manifest
 
 
+def _load_manifest(path):
+    def unique_fields(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError("Duplicate JSON field in receipt manifest")
+        return fields
+
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+
+
 def verify(directory, source):
     """Return the evidence identity only for the exact retained source and crops."""
     directory = Path(directory)
-    manifest = json.loads((directory / "evidence.json").read_text(encoding="utf-8"))
+    manifest = _load_manifest(directory / "evidence.json")
     if manifest["schema_version"] != 1:
         raise ValueError("Unknown evidence schema")
     if digest(manifest["plan"]) != require_digest(manifest["plan_sha256"]):
@@ -202,7 +212,7 @@ def audit(directory, source, database):
 def audit_batch(manifest_path, database):
     """Export one row per verified source, including receipts awaiting review."""
     manifest_path = Path(manifest_path)
-    entries = json.loads(manifest_path.read_text(encoding="utf-8"))
+    entries = _load_manifest(manifest_path)
     if not isinstance(entries, list) or not entries:
         raise ValueError("Batch manifest must be a nonempty list of receipts")
     verified = []

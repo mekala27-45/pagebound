@@ -86,6 +86,23 @@ class LocalReceiptAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Stored decision"):
             audit(self.desk, self.source, self.db)
 
+    def test_record_refuses_duplicate_proposal_before_opening_database(self):
+        path = self.desk / "evidence.json"
+        path.write_bytes(b'{"proposal_cents":1,' + canonical(self.manifest)[1:])
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON field"):
+            self.decide()
+        self.assertFalse(self.db.exists())
+
+    def test_audit_rejects_shadowed_crop_paths_but_allows_reformatted_evidence(self):
+        decision = self.decide()
+        path = self.desk / "evidence.json"
+        pretty = json.dumps(self.manifest, indent=2)
+        path.write_text(pretty, encoding="utf-8")
+        self.assertEqual(audit(self.desk, self.source, self.db)["decision"], decision)
+        path.write_text(pretty.replace('"file":', '"file":"other.png","file":'), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON field"):
+            audit(self.desk, self.source, self.db)
+
     def test_audit_round_trips_correction_and_rejection(self):
         corrected = self.decide("correct", 1250)
         self.assertEqual(audit(self.desk, self.source, self.db)["decision"], corrected)
@@ -221,6 +238,18 @@ class LocalReceiptAuditTests(unittest.TestCase):
             connection.execute("UPDATE reviews SET body='{}'")
         with self.assertRaisesRegex(ValueError, "Stored decision"):
             local_audit.audit_batch(path, self.db)
+
+    def test_batch_refuses_shadowed_source_without_exporting_rows(self):
+        self.decide()
+        path = self.root / "batch.json"
+        path.write_text(
+            r'[{"sour\u0063e":"other.png","source":"receipt.png","evidence":"desk"}]',
+            encoding="utf-8",
+        )
+        result = self.run_batch_cli(path)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Duplicate JSON field", result.stderr)
+        self.assertEqual(result.stdout, "")
 
     def test_batch_rejects_invalid_manifest_and_does_not_create_database(self):
         path = self.batch([(self.desk, self.source)])
