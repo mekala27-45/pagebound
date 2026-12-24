@@ -53,6 +53,8 @@ An operator can use `correct --cents 1234` if the proposal differs, or `reject` 
 
 Both `evidence.json` and the batch manifest must use unique field names within each JSON object, including each crop. A repeated field stops recording or export even if its last value matches the original. Whitespace and field order can change without invalidating an approval.
 
+Recording and export also require positive integer raster dimensions and integer crop bounds with positive area inside the declared raster. These checks validate the manifest's geometry; they do not decode images or compare crop pixels during export.
+
 Keep a private JSON manifest beside the receipt files. Each entry names the original source and its retained evidence directory. Relative paths are resolved from the manifest's directory, not the working directory. For the example above, save the following as `/tmp/pagebound-example/batch.json`:
 
 ```json
