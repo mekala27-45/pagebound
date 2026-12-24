@@ -27,6 +27,7 @@ class LocalReceiptAuditTests(unittest.TestCase):
         (self.desk / "crop-1.png").write_bytes(b"synthetic crop bytes")
         (self.desk / "review.html").write_text("synthetic review")
         self.manifest = dict(schema_version=1, source_sha256=file_digest(self.source),
+                             size=[10, 10],
                              proposal_cents=1234, plan={"fixture": True},
                              plan_sha256=digest({"fixture": True}), raster_sha256="a" * 64,
                              extraction_sha256="b" * 64, report_sha256=file_digest(self.desk / "review.html"),
@@ -249,6 +250,40 @@ class LocalReceiptAuditTests(unittest.TestCase):
         result = self.run_batch_cli(path)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Duplicate JSON field", result.stderr)
+        self.assertEqual(result.stdout, "")
+
+    def test_record_rejects_noninteger_or_invalid_raster_dimensions(self):
+        for size in (None, [], [0, 10], [10, -1], [True, 10], [10.0, 10],
+                     [10, 10, 10], "10,10"):
+            with self.subTest(size=size):
+                self.manifest["size"] = size
+                self.save()
+                with self.assertRaisesRegex(ValueError, "Invalid raster dimensions"):
+                    self.decide()
+                self.assertFalse(self.db.exists())
+
+    def test_record_rejects_crop_bounds_outside_declared_raster(self):
+        for bounds in (None, [0, 0, 10], [-1, 0, 10, 10], [0, 0, 11, 10],
+                       [0, 0, 10, 11], [5, 0, 5, 10], [0, 6, 10, 5],
+                       [False, 0, 10, 10], [0, 0, 9.5, 10]):
+            with self.subTest(bounds=bounds):
+                self.manifest["crops"][0]["bounds"] = bounds
+                self.save()
+                with self.assertRaisesRegex(ValueError, "Invalid crop bounds"):
+                    self.decide()
+                self.assertFalse(self.db.exists())
+
+    def test_batch_refuses_out_of_bounds_pending_receipt_without_exporting(self):
+        self.decide()
+        second = self.second_receipt("invalid-bounds")
+        evidence_path = second[0] / "evidence.json"
+        manifest = json.loads(evidence_path.read_text())
+        manifest["crops"][0]["bounds"] = [0, 0, 10, 11]
+        evidence_path.write_bytes(canonical(manifest))
+        path = self.batch([(self.desk, self.source), second])
+        result = self.run_batch_cli(path)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Invalid crop bounds", result.stderr)
         self.assertEqual(result.stdout, "")
 
     def test_batch_rejects_invalid_manifest_and_does_not_create_database(self):
