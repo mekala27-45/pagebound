@@ -108,7 +108,8 @@ def verify(directory, source):
     """Return the evidence identity only for the exact retained source and crops."""
     directory = Path(directory)
     manifest = _load_manifest(directory / "evidence.json")
-    if manifest["schema_version"] != 1:
+    version = manifest.get("schema_version") if isinstance(manifest, dict) else None
+    if type(version) is not int or version != 1:
         raise ValueError("Unknown evidence schema")
     if digest(manifest["plan"]) != require_digest(manifest["plan_sha256"]):
         raise ValueError("OCR plan changed")
@@ -123,11 +124,11 @@ def verify(directory, source):
             or any(type(value) is not int or value <= 0 for value in size)):
         raise ValueError("Invalid raster dimensions")
     width, height = size
-    crops = manifest["crops"]
-    if not 1 <= len(crops) <= row_retry.LIMIT:
+    crops = manifest.get("crops")
+    if not isinstance(crops, list) or not 1 <= len(crops) <= row_retry.LIMIT:
         raise ValueError("Invalid crop count")
     for i, crop in enumerate(crops, 1):
-        bounds = crop.get("bounds")
+        bounds = crop.get("bounds") if isinstance(crop, dict) else None
         if (not isinstance(bounds, list) or len(bounds) != 4
                 or any(type(value) is not int for value in bounds)):
             raise ValueError("Invalid crop bounds")

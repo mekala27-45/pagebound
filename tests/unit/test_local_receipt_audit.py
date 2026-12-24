@@ -252,6 +252,24 @@ class LocalReceiptAuditTests(unittest.TestCase):
         self.assertIn("Duplicate JSON field", result.stderr)
         self.assertEqual(result.stdout, "")
 
+    def test_invalid_crop_collections_fail_before_recording(self):
+        for crops in (None, {}, "x", [None], [1], [[]], [{}]):
+            with self.subTest(crops=crops):
+                self.manifest["crops"] = crops
+                self.save()
+                with self.assertRaisesRegex(ValueError, "Invalid crop"):
+                    self.decide()
+                self.assertFalse(self.db.exists())
+
+    def test_boolean_and_float_schema_versions_cannot_authorize_a_review(self):
+        for version in (True, 1.0):
+            with self.subTest(version=version):
+                self.manifest["schema_version"] = version
+                self.save()
+                with self.assertRaisesRegex(ValueError, "Unknown evidence schema"):
+                    self.decide()
+                self.assertFalse(self.db.exists())
+
     def test_record_rejects_noninteger_or_invalid_raster_dimensions(self):
         for size in (None, [], [0, 10], [10, -1], [True, 10], [10.0, 10],
                      [10, 10, 10], "10,10"):
