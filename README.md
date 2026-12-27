@@ -22,9 +22,15 @@ On [32 held-out receipts](https://github.com/mekala27-45/pagebound/blob/ad59b337
 
 A different test exposed a limit. With [Tesseract on eight new SROIE receipts](https://github.com/mekala27-45/pagebound/blob/ad59b33733a94657b8e21d308fb8bddd5c1ce84a/docs/SROIE-OCR-2026-12-18.md), both methods sent every case to review. Five lacked a unique total label. Neither method produced a total to grade.
 
+## Test a reviewer workflow
+
+[Run the two-person receipt exercise](docs/RECEIPT-TRIAL.md) on 12 fictional receipts.
+Each person sees a different half with OCR assistance. Compare incorrect entries,
+corrections and unresolved totals on the same images. The exercise runs offline.
+
 ## Reproduce the receipt examples
 
-The implementation is in [draft PR #1](https://github.com/mekala27-45/pagebound/pull/1). Use Python 3.12 and the revision below. The two test files run offline with the standard library.
+The original implementation is in [PR #1](https://github.com/mekala27-45/pagebound/pull/1). Use Python 3.12 and the revision below. The two test files run offline with the standard library.
 
 ```sh
 git clone https://github.com/mekala27-45/pagebound.git

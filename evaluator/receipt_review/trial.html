@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Pagebound · Receipt trial</title>
+<style>
+:root{--ink:#123833;--green:#005f51;--line:#ccd7cf;--muted:#45635d;--accent:#ffbe61;--paper:#fbfaf4}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.45 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}
+main,header>div,footer{width:min(1120px,92%);margin:auto}
+header>div,.split{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header>div{padding:19px 0}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:740;letter-spacing:-.8px}
+.mark{background:var(--green);width:28px;height:32px;clip-path:polygon(0 0,100% 0,100% 100%,75% 83%,50% 100%,25% 83%,0 100%);padding:8px 6px}
+.mark:after{content:"";display:block;height:4px;border-block:2px solid var(--paper)}
+small,.eyebrow,.mono{font:600 12px/1.45 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}
+.eyebrow,small,footer{color:var(--muted)}
+h1,h2,p{margin:0}
+h1{font:normal clamp(38px,6.2vw,80px)/1.02 Georgia,serif;letter-spacing:-.05em}
+h2{font:normal 30px/1.08 Georgia,serif;letter-spacing:-.03em}
+.intro{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:6%;padding:7vh 0}
+.intro h1{margin:18px 0 22px}
+.intro p{max-width:485px;color:var(--muted);font-size:17px;line-height:1.6}
+.intro button{margin-top:28px;padding:16px 26px}
+.art{position:relative;display:grid;place-items:center;min-height:430px;overflow:hidden;background-color:var(--ink);
+background-image:radial-gradient(#ffffff28 .95px,transparent 1px);background-size:15px 15px;border-radius:6px}
+.ticket{position:relative;transform:rotate(-7deg);background:white;padding:32px;width:67%;max-width:330px;
+box-shadow:0 15px 40px #071c1990;font:14px/1.7 ui-monospace,monospace}
+.ticket:before,.ticket:after{content:"";position:absolute;left:0;width:100%;background:linear-gradient(135deg,white 50%,transparent 50%) 0 0/12px 12px;height:10px}
+.ticket:before{top:-9px;transform:rotate(180deg)}.ticket:after{bottom:-9px}
+.ticket hr{border:0;border-top:1px dashed #6c8580;margin:16px 0}
+.barcode{margin-top:24px;height:36px;background:repeating-linear-gradient(90deg,#143d38 0 2px,transparent 2px 4px,#143d38 4px 5px,transparent 5px 8px,#143d38 8px 13px,transparent 13px 15px)}
+.stamp{display:flex;align-items:center;justify-content:space-between;padding:8px;margin:8px -12px;background:#ffce75;font-weight:bold;font-size:17px}
+.guide{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;border-top:1px solid var(--line);padding:24px 0}
+.guide b{display:block;margin-bottom:6px}.guide p,footer,.hint{font-size:14px;color:var(--muted)}
+button,input{font:inherit;color:inherit;border-radius:5px}
+button{cursor:pointer;border:1px solid var(--green);padding:13px 18px;background:transparent;font-weight:650}
+.primary{background:var(--green);color:white}
+button:hover{background:#e0eee6}.primary:hover{background:#073f37}
+:focus-visible{outline:3px solid #aa5100;outline-offset:4px}
+.meter{display:flex;gap:5px;margin:24px 0 14px}
+.meter span{height:5px;background:#e0e5df;flex:1}
+.meter .done{background:var(--green)}.meter .now{background:#c16a0d}
+#task{padding:0 0 22px}
+#heading{font-size:clamp(30px,4.1vw,53px);margin:18px 0 26px}
+#heading:focus{outline:none}
+.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(305px,1fr);gap:4%;align-items:start}
+.lightbox{position:relative;padding:6% 5%;background:#d9e7de;border:1px solid #c1d4c9;border-radius:5px;
+background-image:linear-gradient(#1243330a 1px,transparent 1px),linear-gradient(90deg,#1243330a 1px,transparent 1px);background-size:22px 22px}
+#receipt{display:block;width:100%;box-shadow:0 8px 18px #163e3724}
+.sourcebar{margin-top:14px}
+.sourcebar button{font-size:14px;padding:8px 14px}
+#zoomed{max-width:min(95vw,900px);border:none;border-radius:8px;padding:20px}
+#zoomed::backdrop{background:#08231fd9}
+#zoomed div{overflow:auto}#zoomed img{display:block;width:max(720px,100%)}
+#zoomed button{margin-bottom:12px}
+#aid{padding:16px 18px;border-left:4px solid #ca7318;background:#fff0d3;margin-bottom:18px}
+#proposal{font:normal 28px/1.2 ui-monospace,monospace;margin:5px 0;letter-spacing:-1px}
+#crops img{width:100%;max-height:120px;object-fit:contain;background:#fff;display:block;margin-top:8px}
+#accept{padding:9px 13px;margin-top:12px;font-size:14px}
+label{font-weight:700}input{display:block;width:100%;margin:8px 0;padding:10px 14px;border:1px solid #6d8881;font-size:22px;background:white;font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.actions button{flex:1;white-space:nowrap}
+#error{color:#982d12;font-weight:600}
+#finish{max-width:730px;margin:9vh 0}
+#finish p{margin:20px 0}#finish h1{margin-top:16px}
+footer{display:flex;gap:16px;justify-content:space-between;align-items:center;padding:20px 0;border-top:1px solid var(--line);margin-top:22px}
+#storage{max-width:520px}
+@media(max-width:800px){
+ .intro,.workspace,.guide{grid-template-columns:1fr;gap:22px}.intro{padding:30px 0}
+ .art{min-height:296px}.ticket{padding:15px 22px;width:74%;font-size:12px}.ticket hr{margin:10px 0}
+ .barcode{height:23px;margin-top:12px}.stamp{font-size:15px}.intro p{font-size:16px}
+ #heading{margin:12px 0 18px}.meter{margin-top:15px}.sourcebar{margin-top:7px}
+ .lightbox{padding:4%}.guide{gap:16px}header>div{padding:13px 0}.brand{font-size:18px}
+ footer{display:block}small,.eyebrow{font-size:11px}#aid{padding:12px}.actions button{padding:12px}
+}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><span class="mark"></span>Pagebound</div><small id="arm"></small></div></header>
+<main>
+<section id="welcome">
+ <div class="intro">
+  <div>
+   <span class="eyebrow">Receipt review · Offline exercise</span>
+   <h1>Which total<br>goes in the<br>ledger?</h1>
+   <p>Review 12 fictional receipts. Enter the final billed amount after fees and discounts. If the evidence is missing or contradictory, leave it for review.</p>
+   <button id="start" class="primary">Begin review →</button>
+  </div>
+  <div class="art" aria-hidden="true"><div class="ticket">
+   <b>EXAMPLE / 00</b><hr>
+   <div class="split"><span>SUBTOTAL</span><span>18.00</span></div>
+   <div class="split"><span>SERVICE</span><span>2.25</span></div>
+   <div class="stamp"><span>AMOUNT DUE</span><span>20.25</span></div>
+   <div class="split"><span>CASH</span><span>25.00</span></div>
+   <div class="split"><span>CHANGE</span><span>4.75</span></div>
+   <hr><div class="barcode"></div>
+  </div></div>
+ </div>
+ <div class="guide">
+  <div><b>01 &nbsp; Read the whole slip</b><p>Use the amount due. Cash tendered, change and points are separate.</p></div>
+  <div><b>02 &nbsp; Check any suggestion</b><p>Half the slips show OCR assistance. A suggestion can be wrong. Every choice is final.</p></div>
+  <div><b>03 &nbsp; Save your review</b><p>Export your answers and visible time per slip as JSON. Use one form only. No account or upload.</p></div>
+ </div>
+</section>
+<section id="task" hidden>
+ <div id="progress" class="meter" aria-hidden="true"></div>
+ <div class="split"><span id="number" class="eyebrow"></span><span id="mode" class="eyebrow"></span></div>
+ <h1 id="heading" tabindex="-1">Check the final amount</h1>
+ <div class="workspace">
+  <div>
+   <div class="lightbox"><img id="receipt" alt="Fictional receipt to transcribe"></div>
+   <div class="sourcebar split"><small>Original image</small><button id="zoom">Enlarge image</button></div>
+  </div>
+  <div>
+   <aside id="aid" hidden>
+    <div class="eyebrow">OCR suggestion</div><div id="proposal"></div>
+    <p class="hint">Check against the full image before using it.</p>
+    <div id="crops"></div><button id="accept">Accept suggestion</button>
+   </aside>
+   <form id="entry">
+    <label for="total">Final billed amount</label>
+    <input id="total" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-describedby="help error">
+    <p id="help" class="hint">Use a decimal point. Enter 20.25 for 20 and 25 cents.</p>
+    <div id="error" role="alert"></div>
+    <div class="actions">
+     <button class="primary" id="save" type="submit">Save total</button>
+     <button id="reject" type="button">Cannot verify</button>
+    </div>
+   </form>
+  </div>
+ </div>
+</section>
+<dialog id="zoomed"><button id="close">Close enlarged image</button><div><img alt="Enlarged receipt" id="large"></div></dialog>
+<section id="finish" hidden>
+ <span class="eyebrow">Review complete</span>
+ <h1 id="finished" tabindex="-1">12 decisions saved.</h1>
+ <p id="summary"></p>
+ <p>Download the file and return it to the study organizer. It includes your decisions and visible time per receipt. The answer key stays with the organizer.</p>
+ <button class="primary" id="download">Download answers ↓</button>
+</section>
+<noscript>This offline exercise needs JavaScript to record your decisions.</noscript>
+</main>
+<footer><span id="storage">Progress stays in this browser when storage is available.</span><span>Synthetic exercise · No payments or ledger writes</span></footer>
+<script type="application/json" id="data">{{packet}}</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const {arm, cards} = JSON.parse(el("data").textContent);
+const key = "pagebound.trial." + cards.map(c => c.token).join(".");
+let answers = [], active = false, started = null, elapsed = 0;
+el("arm").textContent = "Form " + arm + " / 12 slips";
+const warn = () => el("storage").textContent = "Storage unavailable. Finish before closing this tab.";
+try {
+  const prior = JSON.parse(localStorage.getItem(key) || "[]");
+  if (Array.isArray(prior) && prior.length <= cards.length && prior.every((a,i) =>
+      a.token === cards[i].token && Number.isSafeInteger(a.elapsed_ms) && a.elapsed_ms >= 0 &&
+      (a.cents === null || (Number.isSafeInteger(a.cents) && a.cents > 0 && a.cents < 1e12)))) {
+    answers = prior;
+  }
+} catch { warn(); }
+function tick() {
+  if (started !== null) elapsed += performance.now() - started;
+  started = active && !document.hidden ? performance.now() : null;
+}
+document.addEventListener("visibilitychange",tick);
+function show() {
+  active = false;
+  started = null;
+  el("welcome").hidden = true;
+  const index = answers.length;
+  if (index === cards.length) {
+    el("task").hidden = true;
+    el("finish").hidden = false;
+    const held = answers.filter(a => a.cents === null).length;
+    el("summary").textContent = (index-held) + " totals entered · " + held + " left for review";
+    el("finished").focus();
+    return;
+  }
+  const card = cards[index], shown = "proposal" in card;
+  el("number").textContent = "Receipt " + String(index+1).padStart(2,"0") + " of " + cards.length;
+  el("mode").textContent = shown ? "OCR assisted" : "Image only";
+  el("progress").replaceChildren(...cards.map((_,i) => {
+    const s = document.createElement("span");
+    s.className = i < index ? "done" : i === index ? "now" : "";
+    return s;
+  }));
+  el("receipt").src = card.image;
+  el("aid").hidden = !shown;
+  el("crops").replaceChildren();
+  if (shown) {
+    el("proposal").textContent = card.proposal === null ? "No suggestion" : (card.proposal / 100).toFixed(2);
+    el("accept").hidden = card.proposal === null;
+    for (const crop of card.crops) {
+      const img = new Image();
+      img.src = crop;
+      img.alt = "Reference crop from this receipt";
+      el("crops").append(img);
+    }
+  }
+  el("total").value = "";
+  el("error").textContent = "";
+  el("task").hidden = false;
+  el("heading").focus();
+  window.scrollTo(0,0);
+  elapsed = 0;
+  active = true;
+  tick();
+}
+function record(cents) {
+  if (!active) return;
+  active = false;
+  tick();
+  answers.push({token:cards[answers.length].token,cents,elapsed_ms:Math.round(elapsed)});
+  try {
+    localStorage.setItem(key,JSON.stringify(answers));
+    el("storage").textContent = "Saved in this browser · " + answers.length + " of " + cards.length;
+  } catch { warn(); }
+  show();
+}
+el("entry").onsubmit = event => {
+  event.preventDefault();
+  const parsed = /^(\d{1,10})(?:\.(\d{1,2}))?$/.exec(el("total").value.trim());
+  const cents = parsed && Number(parsed[1] + (parsed[2] || "").padEnd(2,"0"));
+  if (!cents) {
+    el("error").textContent = "Enter a positive amount with up to two decimal places.";
+    el("total").focus();
+    return;
+  }
+  record(cents);
+};
+el("accept").onclick = () => record(cards[answers.length].proposal);
+el("reject").onclick = event => { if (event.detail <= 1) record(null); };
+el("zoom").onclick = () => {
+  el("large").src = el("receipt").src;
+  el("zoomed").showModal();
+};
+el("close").onclick = () => el("zoomed").close();
+el("start").onclick = show;
+el("download").onclick = () => {
+  const file = new Blob([JSON.stringify({arm,answers},null,2)],{type:"application/json"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "review-" + arm + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),1000);
+};
+if (answers.length === cards.length) show();
+else if (answers.length) el("start").textContent = "Resume at " + (answers.length+1) + " →";
+</script>
+</body>
+</html>

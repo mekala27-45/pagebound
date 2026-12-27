@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "execution_mode": "synthetic_development",
+  "canvas": [720, 396],
+  "font_size": 27,
+  "cases": [
+    {"id":"01","rows":[[38,28,"BAY BINDERY"],[38,94,"COPIES            17.00"],[38,150,"BINDING            4.50"],[38,226,"TOTAL             21.50"],[38,287,"CASH              25.00"],[38,331,"CHANGE             3.50"]],"reference_cents":2150},
+    {"id":"02","rows":[[38,28,"CEDAR KITCHEN"],[38,105,"TOTAL             31.00"],[38,175,"DELIVERY           3.50"],[38,244,"AMOUNT DUE        34.50"]],"reference_cents":3450},
+    {"id":"03","rows":[[38,28,"DUNE PRINT"],[38,114,"TOTAL            126.45"],[38,206,"TOTAL            120.45"]],"reference_cents":null},
+    {"id":"04","rows":[[38,28,"FIELD SUPPLY"],[38,103,"TOTAL QTY             6"],[38,194,"GRAND TOTAL    1,068.00"],[38,274,"VISA           1,068.00"]],"reference_cents":106800},
+    {"id":"05","rows":[[38,28,"PINE STUDIO"],[38,107,"STUDIO HIRE       87.40"],[38,182,"BOOKING FEE        4.00"],[38,265,"BALANCE DUE       91.40"]],"reference_cents":9140},
+    {"id":"06","rows":[[38,28,"LAKE FLORIST"],[38,113,"TOTAL"],[290,164,"67.05"],[38,268,"CARD              67.05"]],"reference_cents":6705},
+    {"id":"07","rows":[[38,28,"GROVE TEXTILES"],[38,111,"SUB TOTAL        119.00"],[38,176,"TOTAL TAX          7.14"],[38,260,"TOTAL            126.14"]],"reference_cents":12614},
+    {"id":"08","rows":[[38,28,"VALE MARKET"],[38,92,"ORDER 251"],[38,170,"CASH              50.00"],[38,248,"THANK YOU"]],"reference_cents":null},
+    {"id":"09","rows":[[38,28,"GRANITE RENTAL"],[38,91,"TOTAL            160.00"],[38,148,"VOUCHER          -20.00"],[38,240,"AMOUNT DUE       140.00"]],"reference_cents":14000},
+    {"id":"10","rows":[[38,28,"MOSS BOOKS"],[38,122,"TOTAL             48.99"],[38,157,"CASH             100.00"],[38,198,"CHANGE            51.01"]],"reference_cents":4899},
+    {"id":"11","rows":[[38,28,"CORAL GLASS"],[38,107,"TOTAL RM       2,010.35"],[38,192,"PAID BY CARD   2,010.35"]],"reference_cents":201035},
+    {"id":"12","rows":[[38,28,"WILLOW BAKERY"],[38,108,"PASTRIES           8.90"],[38,195,"AMOUNT DUE         8.90"],[38,286,"POINTS               89"]],"reference_cents":890}
+  ]
+}

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Pagebound · Decision review</title>
+<style>
+:root{--paper:#fbfaf4;--ink:#123833;--muted:#45635d;--line:#cbd5cb;--green:#005f51;--amber:#ffbe61}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif;margin:0}
+header{background:var(--ink);color:white}
+main,header div,footer{width:min(1080px,93%);margin:auto}
+header div,.row,.legend,.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header div,.row{justify-content:space-between}
+header div{padding:15px 0}
+small,.mono,dt{font:600 .78rem/1.5 ui-monospace,monospace;letter-spacing:.04em}
+header small{color:var(--amber)}
+h1,h2,p,dl,dd,figure{margin:0}
+h1{font:normal clamp(2.2rem,5vw,3.65rem)/1.1 Georgia,serif;letter-spacing:-.04em}
+h2{font:normal 1.8rem/1.22 Georgia,serif}
+.intro{padding:30px 0 17px}
+#mode,footer,figcaption,dt,.quiet{color:var(--muted)}
+#mode{margin-top:9px}
+#matrix{display:grid;gap:6px}
+.track{display:grid;grid-template-columns:170px 1fr 216px;align-items:center;gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #7a948e;border-radius:5px;background:transparent;min-height:42px;padding:6px 12px}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1262ba;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+.tiles button{border:0;min-width:0;font:600 .95rem ui-monospace,monospace;padding:0}
+.tiles button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.tiles button:focus-visible{outline:3px solid #1262ba}
+.tiles button:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.exact{background:#cce7d7;color:#004938}
+.wrong{background:#ffdad1;color:#812819}
+.missing{background:#e1e6e4;color:#3a4e50}
+.unknown_proposed{background:#ffdfab;color:#6c4002}
+.unknown_abstained{background:#eee8f8;color:#5b3a77}
+.legend{gap:8px;margin:15px 0}
+.legend span,.outcome{font-size:.84rem;padding:3px 8px;border-radius:4px}
+.legend b{margin-right:5px}
+#changes{border-left:4px solid var(--amber);padding-left:13px;margin:19px 0 23px}
+#timing{margin-bottom:18px}
+.toolbar{padding:16px 0;border-block:1px solid var(--line);justify-content:space-between}
+.toolbar div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+select{max-width:100%}
+#detail{padding:24px 0;display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(18px,4vw,52px)}
+#detail>*{min-width:0}
+#transcript{white-space:pre-wrap;font: .9rem/1.5 ui-monospace,monospace}
+[hidden]{display:none}
+img{display:block;width:100%;height:auto;background:white;border:1px solid var(--line);margin-top:8px}
+figcaption,footer{font-size:.9rem}
+#values div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+dd{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.outcome{margin-left:9px;display:inline-block}
+#reference{font-weight:600}
+#note{padding-top:16px}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+#hash{overflow-wrap:anywhere;font-weight:400}
+#empty{padding:26px 0}
+footer{border-top:1px solid var(--line);padding:16px 0 34px}
+@media(max-width:850px){
+.track{grid-template-columns:1fr auto;gap:5px}
+.tiles{grid-area:2/1/3/3}
+#matrix{gap:15px}
+}
+@media(max-width:690px){
+#detail{grid-template-columns:1fr}
+.tiles{gap:2px}
+.track small{font-size:.71rem;letter-spacing:0}
+.track strong{font-size:.93rem}
+.legend{gap:5px}
+.intro{padding-top:22px}
+.toolbar div{justify-content:space-between;width:100%}
+}
+@media(max-width:345px){.tiles{grid-template-columns:repeat(6,1fr)}.track{display:block}.track small{display:block}}
+</style>
+</head>
+<body>
+<header><div><strong>Pagebound &nbsp; / &nbsp; Receipt trial</strong><small>ORGANIZER COPY · CONTAINS ANSWERS</small></div></header>
+<main>
+<section class="intro">
+  <h1>Which totals changed?</h1>
+  <p id="mode"></p>
+</section>
+<section aria-label="Matched decisions">
+  <div id="matrix"></div>
+  <div class="legend" id="legend"></div>
+  <p class="quiet" id="denominator"></p>
+  <div id="changes"><p id="paired"></p><p id="fills"></p></div>
+  <p id="timing" hidden></p>
+</section>
+<nav class="toolbar" aria-label="Inspect receipts">
+  <div><label for="filter">Inspect</label>
+    <select id="filter">
+      <option value="all">All receipts</option>
+      <option value="changed">Different review entries</option>
+      <option value="wrong">Wrong assisted totals</option>
+      <option value="fill">Entries without a suggestion</option>
+      <option value="unknown">Unknown references</option>
+      <option value="badocr">Wrong OCR suggestions</option>
+    </select>
+  </div>
+  <div><button id="prev">Previous</button><span id="position" aria-live="polite"></span><button id="next">Next</button></div>
+</nav>
+<p id="empty" hidden>No receipts match this filter.</p>
+<section id="detail" aria-label="Receipt detail">
+  <figure>
+    <figcaption id="caption"></figcaption><img id="source" alt="">
+    <details><summary id="cropLabel">OCR evidence</summary><div id="crops"></div></details>
+    <details id="text"><summary>Fixture text</summary><p id="transcript"></p></details>
+    <details><summary>Evidence digests</summary><p id="hash" class="mono"></p></details>
+  </figure>
+  <div>
+    <h2 id="case" aria-live="polite"></h2>
+    <dl id="values"></dl>
+    <p id="note"></p>
+  </div>
+</section>
+<noscript>Enable JavaScript to explore these decisions offline.</noscript>
+</main>
+<footer>Fictional receipts. Each column compares review modes on the same image. Differences alone do not establish a benefit from assistance. Keep this file separate from the review forms.</footer>
+<script type="application/json" id="report">{{report}}</script>
+<script>
+const get=id=>document.getElementById(id);
+const report=JSON.parse(get("report").textContent);
+const rows=report.rows;
+const views={proposal:"OCR queue",image_only:"Image only",assisted:"Assisted"};
+const labels={exact:["✓","Exact"],wrong:["×","Wrong"],missing:["–","No entry"],
+  unknown_proposed:["?","Unverified entry"],unknown_abstained:["·","Unknown, held"]};
+const money=n=>n===null?"No total":(n/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const number=i=>String(i+1).padStart(2,"0");
+function add(parent,tag,content,css=""){
+  const el=document.createElement(tag);
+  el.className=css;
+  el.textContent=content;
+  parent.append(el);
+  return el;
+}
+const operator=report.execution_mode==="operator_reported";
+get("mode").textContent=operator?"Operator-reported entries on fictional receipts.":"Scripted decisions on fictional receipts. No human performance was measured.";
+if(operator){
+  get("timing").hidden=false;
+  get("timing").textContent="Median visible time in milliseconds · Image only "+report.image_only.median_visible_ms+
+    " · Assisted "+report.assisted.median_visible_ms+". Includes visible idle time.";
+}
+const known=rows.filter(r=>r.reference!==null).length;
+get("denominator").textContent=known+" known totals · "+(rows.length-known)+" unknown. Counts beside each row cover known totals only. Select any tile to inspect its receipt.";
+const delta=report.image_to_assisted;
+const gained=(delta["wrong -> exact"]||0)+(delta["missing -> exact"]||0);
+const lost=(delta["exact -> wrong"]||0)+(delta["exact -> missing"]||0);
+get("paired").textContent="Known totals correct only with assistance: "+gained+" · Correct only from the image: "+lost;
+const f=report.fills;
+get("fills").textContent=report.assisted.filled_missing+" assisted entries without an OCR suggestion · "+
+  f.exact+" exact · "+f.wrong+" wrong · "+f.unknown+" unverified";
+for(const [key,[symbol,label]] of Object.entries(labels)){
+  const chip=add(get("legend"),"span","",key);
+  add(chip,"b",symbol);
+  chip.append(label);
+}
+const tests={
+  all:()=>true,changed:r=>r.image_only!==r.assisted,wrong:r=>r.outcomes.assisted==="wrong",
+  fill:r=>r.fill,unknown:r=>r.reference===null,badocr:r=>r.outcomes.proposal==="wrong"
+};
+const buttons=[];
+for(const [key,label] of Object.entries(views)){
+  const track=add(get("matrix"),"div","","track");
+  add(track,"strong",label);
+  const tiles=add(track,"div","","tiles");
+  rows.forEach((r,i)=>{
+    const state=r.outcomes[key];
+    const btn=add(tiles,"button",labels[state][0],state);
+    btn.title=label+" · Receipt "+number(i)+" · "+labels[state][1];
+    btn.setAttribute("aria-label",btn.title);
+    btn.onclick=()=>{get("filter").value="all";show(i);get("detail").scrollIntoView({block:"start"});};
+    buttons.push([i,btn]);
+  });
+  const count=s=>rows.filter(r=>r.outcomes[key]===s).length;
+  add(track,"small",count("exact")+" exact · "+count("wrong")+" wrong · "+count("missing")+" held");
+}
+function show(pos){
+  const matches=rows.map((_,i)=>i).filter(i=>tests[get("filter").value](rows[i]));
+  const index=matches[pos];
+  const r=rows[index];
+  get("position").textContent=(r?pos+1:0)+" of "+matches.length;
+  get("prev").disabled=pos<=0;
+  get("next").disabled=pos+1>=matches.length;
+  get("prev").onclick=()=>show(pos-1);
+  get("next").onclick=()=>show(pos+1);
+  buttons.forEach(([i,btn])=>btn.setAttribute("aria-pressed",String(i===index)));
+  get("detail").hidden=!r;
+  get("empty").hidden=!!r;
+  if(!r)return;
+  get("case").textContent="Receipt "+number(index);
+  get("caption").textContent="Original image · "+number(index);
+  get("source").src=r.image;
+  get("source").alt="Full fictional receipt "+number(index);
+  get("text").hidden=!r.transcript;
+  get("transcript").textContent=(r.transcript||[]).join("\n");
+  get("hash").textContent="Source SHA-256 "+r.source_sha256+" · Evidence SHA-256 "+r.evidence_sha256;
+  get("cropLabel").textContent="OCR evidence ("+r.crops.length+")";
+  get("crops").replaceChildren();
+  r.crops.forEach((src,i)=>{
+    const crop=add(get("crops"),"img","");
+    crop.alt="Evidence crop "+(i+1)+" for receipt "+number(index);
+    crop.src=src;
+  });
+  get("values").replaceChildren();
+  for(const [key,label] of Object.entries(views)){
+    const pair=add(get("values"),"div","");
+    add(pair,"dt",label);
+    const amount=add(pair,"dd",money(r[key]));
+    const state=r.outcomes[key];
+    add(amount,"span",labels[state][1],"outcome "+state);
+  }
+  const ref=add(get("values"),"div","");
+  add(ref,"dt","Reference");
+  add(ref,"dd",r.reference===null?"Unknown":money(r.reference)).id="reference";
+  let note;
+  if(r.reference===null)note="The image has no verified total. An entry here cannot count as correct or wrong.";
+  else if(r.fill)note=r.assisted===r.reference?"The assisted entry recovered a missing total.":"The assisted entry filled a gap with the wrong amount.";
+  else if(r.assisted===null)note="Assisted review left this known total unresolved.";
+  else if(r.assisted===r.proposal)note="The assisted entry matches the OCR suggestion.";
+  else if(r.assisted===r.reference)note="The assisted entry corrected the OCR suggestion.";
+  else note="The assisted entry differs from both the suggestion and the reference.";
+  get("note").textContent=note;
+}
+get("filter").onchange=()=>show(0);
+const firstError=rows.findIndex(r=>r.outcomes.proposal==="wrong");
+show(Math.max(0,firstError));
+</script>
+</body>
+</html>

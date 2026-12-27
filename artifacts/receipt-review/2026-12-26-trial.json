@@ -1,0 +1,105 @@
+{
+  "fixture_sha256": "58428cc5a287873ed8afffd07c9a80fa30c56bf814e37a958ff68384f39a61bb",
+  "receipts": 12,
+  "queue_proposals": {
+    "exact": 4,
+    "wrong": 2,
+    "unknown_abstained": 2,
+    "missing": 4
+  },
+  "execution_mode": "synthetic_development",
+  "plan": {
+    "engine_sha256": "74b76a5b994adcc18be362bf64ed5118082b2401d5d9a35242e92fc4c62e2b4b",
+    "engine_version": "tesseract 5.5.0",
+    "language": "eng",
+    "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "page_psm": 6,
+    "policy_files": {
+      "context_ocr.py": "b0a942bffc5ada481105755ef843a1a92aa4fb316ed57d295af5e1cf18d9f27c",
+      "geometry.py": "0a8c407e3d625545430013f8d587456804903b9576a73c020b333c101ca0a0bf",
+      "local_audit.py": "79e14f01ee746fdd139708f172443e59d8648d43fff03882f9befd083b3cbecc",
+      "review_desk.py": "5f4e14166e985444b72ea953703e78bf90e8eaedd91fb635dc0ba414f111d947",
+      "row_retry.py": "4f6c149d0eb3e516849b77fad37fac7a9b3c14c4dfd23dc091da7b72a438a68b",
+      "sroie.py": "dde37267ee42075d3ed600a687f3b128af8d1e5b199aa0efead1b3ec66ac7574",
+      "total_context.py": "3c91f4e53fb69ca67cc2883c1a3d7132429fd09279eba5358b748ce4bd36e369",
+      "word_groups.py": "427c3b3e2e59bb56708fa8dbd28df338418b250c032e1035d2191377de2294ec"
+    },
+    "row_limit": 3,
+    "row_psm": 7,
+    "row_scale": 2
+  },
+  "rows": [
+    {
+      "evidence_sha256": "83135b25893237e359e85623cbbe474176d92b892e1ac06498d9ae0171fec29b",
+      "source_sha256": "67d08b09badf37b9ecb18305e12273fc23e7ebb3faf44daf3a56bcd658ab6d55",
+      "proposal": 2150,
+      "reference": 2150
+    },
+    {
+      "evidence_sha256": "9f9944290fe6e25d3a2b10c36871a5910334836f65e6672c6c075b2d18b00ec1",
+      "source_sha256": "16d591d7ae6ab1ade05bb9321e1d4e54993e35835c92ea38d8ef97191db6a123",
+      "proposal": 3100,
+      "reference": 3450
+    },
+    {
+      "evidence_sha256": "004ff8288122e3e8f7a6d208f83bd8a5808a9409786b24071a8b99f9fa648682",
+      "source_sha256": "4e8236814666676a4c63f5f879238589bc51a988d3eddd537ab6266f299d09fc",
+      "proposal": null,
+      "reference": null
+    },
+    {
+      "evidence_sha256": "6a5248cdd33beaa61a7ba2a82244dc226ff7ee8e583b8da76c59c48ccd23b8e9",
+      "source_sha256": "bab80a9dc47ea6a9b3db42bccaf6da3e3c8a028b44778a5da56afd7fdea3291d",
+      "proposal": 106800,
+      "reference": 106800
+    },
+    {
+      "evidence_sha256": "d45fcf5c1c6b09274baab9f1dc596649298c3abd3a1f7f3cd57ede48b0f336a6",
+      "source_sha256": "19d2c5d2d9ccea211bb37b2e0c404b1b58f0096788ad15aa5082916c0a3b1246",
+      "proposal": null,
+      "reference": 9140
+    },
+    {
+      "evidence_sha256": "ee04e213677b1ed5ab5e49d9c8146a1bd957acba16d1da8b7be70e9ba8fba1dc",
+      "source_sha256": "d045216180f6a90f6bae299887c176dcba438b24173c9a557e9b5339197fee93",
+      "proposal": null,
+      "reference": 6705
+    },
+    {
+      "evidence_sha256": "bb67f9ecaf0796e43d790d1fd40049415ba5ba6163ad8c27e133461575e36378",
+      "source_sha256": "e73c763c135f64a0f5492db7528fd2b16abd7b2f777decdef471750e75630276",
+      "proposal": null,
+      "reference": 12614
+    },
+    {
+      "evidence_sha256": "de2eaaa6ea5ec9a98e44241812a4865a7f4e33bfd738fb42d7845a3a221fd280",
+      "source_sha256": "2627267bc146fcfd4967cf15a8f7a65261802724ab72183a55369f4cdff52e77",
+      "proposal": null,
+      "reference": null
+    },
+    {
+      "evidence_sha256": "ebdaf5cc6778e8194f8d317dc4205b06aa6eea1cefb5c9ab523bb1a1bce5e452",
+      "source_sha256": "dbdb008607f15fca64c6359b85d34c10daaa78ef66e49b75d63c18c15189b4b0",
+      "proposal": 16000,
+      "reference": 14000
+    },
+    {
+      "evidence_sha256": "41b4c7c02d82f6c63c76ef513ff265ce8c93e3339a666075775ca9e7ee00241d",
+      "source_sha256": "e19c8fb8ed0fd8a2148ca218992097b4df9edf3d5abce12b676826ed5314b72f",
+      "proposal": 4899,
+      "reference": 4899
+    },
+    {
+      "evidence_sha256": "16609062f35bb78499455d7db9e3f3e61004ed4dddd825446c5f46077ffdb2b5",
+      "source_sha256": "eaa068e07440fbd035b5fe5c7a26803aaceec904727ad40886b272af8a2d2340",
+      "proposal": 201035,
+      "reference": 201035
+    },
+    {
+      "evidence_sha256": "b39a18d20401521aceba2784cf0131dcf15454bc309a65ccf4019e7bd6e0fc37",
+      "source_sha256": "c5a3d4b02037c846a2b771983855231e7f4e9436b01c54fe6629cff071163765",
+      "proposal": null,
+      "reference": 890
+    }
+  ]
+}
