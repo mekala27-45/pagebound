@@ -31,6 +31,21 @@ The grader rechecks evidence and binds ordered answers to their form, fixture, s
 
 Read wrong accepted totals alongside rejections. A view that rejects every hard case can look safe while leaving the workload unchanged. Unknown references stay separate. A replacement can correct a proposal or spoil a correct one. The report separates these changes from filling a missing proposal and shows paired transitions by receipt. The two forms balance exposure, but effects of individual reviewers and the particular cases remain.
 
+## Inspect the decisions offline
+
+After building the trial, generate a private organizer report. It contains the answer key, original images and evidence crops. Keep it away from participants until both forms have been returned.
+
+```sh
+PYTHONPATH=src python -m evaluator.receipt_review.trial_report outputs/trial outputs/trial/example.html --example
+PYTHONPATH=src python -m evaluator.receipt_review.trial_report outputs/trial outputs/trial/report.html --exports review-A.json review-B.json
+```
+
+Open the new HTML file in a browser. Select a tile or filter to wrong assisted totals. Compare the receipt with the retained crop, then check the reference. Each column represents one receipt. No OCR rerun is needed. Export order does not matter. The report refuses to replace an existing file.
+
+The example uses fixed fictional decisions. Each view has seven correct entries, but they differ on four known cases. Receipt 02 illustrates a delivery fee. Receipt 09 shows an overlooked voucher. These are scripted examples of disagreement, with no measured reviewer benefit.
+
+The original JSON field `filled_missing` counts **all** assisted entries without a proposal. It includes guesses on receipts with no verified reference. The report splits that count into exact, wrong and unverified entries. The command also prints the summary as JSON. Only use `--operator` with two real independent exports. It is disabled for the example.
+
 ## Frozen queue baseline
 
 The [fixture](../evaluator/receipt_review/trial.json) and review protocol were fixed before the first run. The [retained results](../artifacts/receipt-review/2026-12-26-trial.json) contain the source and evidence digests, OCR settings, proposals and references. No images or operator decisions are published. This run used Tesseract 5.5.0 on the December 26 fixture. Other builds and language data may change the proposals.
@@ -45,8 +60,8 @@ Both wrong proposals selected a total above a later amount due, once before a de
 ## Checks
 
 ```sh
-PYTHONPATH=src python -m unittest discover -s tests/unit -p 'test_receipt_trial.py'
+PYTHONPATH=src python -m unittest discover -s tests/unit -p 'test_receipt_trial*.py'
 python -m unittest discover -s tests/demo -p 'test_receipt_trial_browser.py'
 ```
 
-The browser test uses a synthetic image and a controlled suggestion. It requires a working Chrome or Chromium installation. The unit tests need neither a browser nor Tesseract.
+The browser tests use a synthetic image and controlled suggestions to check both the forms and the organizer report. It requires a working Chrome or Chromium installation. The unit tests need neither a browser nor Tesseract.
